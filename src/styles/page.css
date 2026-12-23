@@ -1,0 +1,71 @@
+/*
+ * Page-level layout shared by the sections of the landing.
+ */
+
+:root {
+  /* Air between chapters: the ground (ground.css) carries one into the next. */
+  --chapter-gap: 16vh;
+}
+
+/* The page's own colour, under the art layers: an element of its own, so the
+   light can change it without restyling the page. The scenes of the chapters
+   lie in it (ground.css). */
+.page-ground {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  z-index: calc(var(--z-art) - 1);
+  background: var(--bg);
+  pointer-events: none;
+}
+
+/* The box a pinned backdrop sticks in. A screen taller than its section at both
+   ends, so the backdrop stands still from the moment the section shows at the
+   bottom of the screen until its end has left at the top. It never slides over
+   the page: it only fades in and out where it stands (`hold` in ground.ts). */
+.hold {
+  position: absolute;
+  inset: -100vh 0;
+  pointer-events: none;
+}
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  :root {
+    --chapter-gap: max(5.5rem, 12vh);
+  }
+
+  /* A label never breaks in two: its runes are letters of their own. */
+  .eyebrow {
+    white-space: nowrap;
+  }
+}
+
+/* The dark a link takes the page through (src/ui/travel.ts): over the page and
+   the chapter dots, under the menu and the header. */
+.travel-veil {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-chrome) - 2);
+  background: radial-gradient(90% 70% at 50% 45%, color-mix(in oklab, var(--base-900) 80%, var(--base-950)), var(--base-950));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.7s cubic-bezier(0.33, 0, 0.3, 1),
+    visibility 0s 0.7s;
+}
+
+.travel-veil.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.34s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.travel-veil.is-instant {
+  transition: none;
+}
+
+/* A link leads the focus to its chapter (src/main.ts): the place itself is enough to see. */
+#page:focus,
+#page > section:focus {
+  outline: none;
+}

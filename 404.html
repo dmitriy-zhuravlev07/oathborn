@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="is-loading" data-light="1">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // This page answers at any address, however deep, and its links count from
+      // the folder of the site. When that is not the folder of the address, it
+      // is found by a file that is always there.
+      for (let folder = location.pathname.replace(/[^/]*$/, ''), first = folder; folder; folder = folder.replace(/[^/]*\/$/, '')) {
+        const request = new XMLHttpRequest();
+        request.open('HEAD', `${folder}favicon.svg`, false);
+        try {
+          request.send();
+        } catch {
+          break;
+        }
+        if (request.status !== 200) continue;
+        if (folder !== first) document.head.insertAdjacentHTML('beforeend', `<base href="${folder}" />`);
+        break;
+      }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found | Oathborn</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#07070f" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      html {
+        background: #07070f;
+      }
+      html.is-loading .lost {
+        opacity: 0;
+        /* Shown in any case, also if the script never comes. */
+        animation: lost-anyway 0.6s 8s forwards;
+      }
+      @keyframes lost-anyway {
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+    <noscript><style>html.is-loading .lost { opacity: 1; }</style></noscript>
+  </head>
+  <body>
+    <!-- Styles and behaviour: src/not-found/. The links are filled with the base of the site by Vite. -->
+    <main class="lost">
+      <div class="lost__art" data-image="E09" data-sizes="max(100vw, 150vh)" data-alt="" data-eager aria-hidden="true"></div>
+      <div class="lost__shade" aria-hidden="true"></div>
+      <div class="lost__motes" aria-hidden="true"></div>
+
+      <a class="site-header__logo lost__logo" href="%BASE_URL%" aria-label="Oathborn, home page">
+        <span class="site-header__sigil" data-ornament="sigil"></span><span class="site-header__name" aria-hidden="true">athborn</span>
+      </a>
+
+      <div class="lost__copy">
+        <p class="label lost__label">Page not found</p>
+        <!-- The zero is the sigil: the Crown as a broken ring. -->
+        <p class="lost__code" role="img" aria-label="404"><span aria-hidden="true">4</span><span class="lost__zero" data-ornament="sigil" aria-hidden="true"></span><span aria-hidden="true">4</span></p>
+        <h1 class="lost__title">This page is lost in the Hollow</h1>
+        <p class="lost__text">The address may have a typo, or the page may have been moved.</p>
+        <a class="btn btn--primary lost__home" href="%BASE_URL%">Back to the site</a>
+        <nav class="lost__links" aria-label="Chapters">
+          <a class="nav-link" href="%BASE_URL%#crown">The Crown</a>
+          <a class="nav-link" href="%BASE_URL%#classes">Classes</a>
+          <a class="nav-link" href="%BASE_URL%#aurelis">Aurelis</a>
+          <a class="nav-link" href="%BASE_URL%#houses">The Houses</a>
+          <a class="nav-link" href="%BASE_URL%#gallery">Gallery</a>
+        </nav>
+      </div>
+    </main>
+    <script type="module" src="/src/not-found/main.ts"></script>
+  </body>
+</html>

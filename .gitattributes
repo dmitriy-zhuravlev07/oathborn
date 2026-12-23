@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.avif binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.ico binary
+*.mp3 binary
+*.mp4 binary
+*.webm binary
+src/generated/** linguist-generated

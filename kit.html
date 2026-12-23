@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" class="is-loading">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oathborn · Interface kit</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0a0d13" />
+  </head>
+  <body>
+    <!-- One shared fixed WebGL canvas for every scene on the page. -->
+    <canvas class="gl-stage" aria-hidden="true"></canvas>
+
+    <!-- ── Site chrome ─────────────────────────────────────────────── -->
+    <header class="site-header">
+      <a class="site-header__logo" href="#top" aria-label="Oathborn, back to the top">
+        <span class="site-header__sigil" data-ornament="sigil"></span><span class="site-header__name" aria-hidden="true">athborn</span>
+      </a>
+      <nav class="site-header__nav" aria-label="Chapters">
+        <a class="nav-link" href="#crown">The Crown</a>
+        <a class="nav-link" href="#classes">Classes</a>
+        <a class="nav-link" href="#aurelis">Aurelis</a>
+        <a class="nav-link" href="#houses">The Houses</a>
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#gallery">Gallery</a>
+      </nav>
+      <div class="site-header__actions">
+        <button class="sound-toggle" type="button"></button>
+        <a class="btn btn--primary btn--sm" href="#oath">Pre-register</a>
+      </div>
+      <span class="site-header__rule" aria-hidden="true"></span>
+    </header>
+
+    <nav class="chapter-nav" aria-label="Chapter navigation">
+      <ol>
+        <li><a class="chapter-nav__item" href="#crown" style="--i: 0"><span class="chapter-nav__label"><b>I</b>The Crown</span></a></li>
+        <li><a class="chapter-nav__item" href="#oathborn" style="--i: 1"><span class="chapter-nav__label"><b>II</b>The Oathborn</span></a></li>
+        <li><a class="chapter-nav__item" href="#classes" style="--i: 2"><span class="chapter-nav__label"><b>III</b>Classes</span></a></li>
+        <li><a class="chapter-nav__item" href="#aurelis" style="--i: 3"><span class="chapter-nav__label"><b>IV</b>Aurelis</span></a></li>
+        <li><a class="chapter-nav__item" href="#hollow-king" style="--i: 4"><span class="chapter-nav__label"><b>V</b>The Hollow King</span></a></li>
+        <li><a class="chapter-nav__item" href="#houses" style="--i: 5"><span class="chapter-nav__label"><b>VI</b>The Houses</span></a></li>
+        <li><a class="chapter-nav__item" href="#features" style="--i: 6"><span class="chapter-nav__label"><b>VII</b>Features</span></a></li>
+        <li><a class="chapter-nav__item" href="#gallery" style="--i: 7"><span class="chapter-nav__label"><b>VIII</b>Gallery</span></a></li>
+        <li><a class="chapter-nav__item" href="#oath" style="--i: 8"><span class="chapter-nav__label"><b>IX</b>The Oath</span></a></li>
+      </ol>
+    </nav>
+
+    <main id="page">
+      <!-- ── Hero, assembled from the kit ──────────────────────────── -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__layer hero__bg"><img data-art="sky" alt="" /></div>
+        <div class="hero__layer hero__haze hero__haze--back"></div>
+        <!-- The kit shows the interface over test art; the key art is chosen on the main page. -->
+        <div class="hero__title">
+          <p class="eyebrow label hero__eyebrow glow-plate">
+            <span class="oline" data-oline="lead"></span>
+            <span class="hero__eyebrow-text">A fantasy MMORPG · Closed beta, spring 2027</span>
+            <span class="oline" data-oline="trail"></span>
+          </p>
+          <h1 class="wordmark" id="hero-title">
+            <span class="visually-hidden">Oathborn</span>
+            <span class="wordmark__mark" aria-hidden="true"><span class="wordmark__o" data-ornament="sigil"></span><span class="wordmark__rest">athborn</span></span>
+          </h1>
+        </div>
+        <div class="hero__layer hero__haze hero__haze--front"></div>
+        <div class="hero__layer hero__shade"></div>
+
+        <div class="hero__content">
+          <p class="hero__slogan">
+            <span>The Crown is broken.</span>
+            <span>The Veil is falling.</span>
+            <span>Rise, Oathborn.</span>
+          </p>
+          <div class="hero__buttons">
+            <a class="btn btn--primary" href="#oath">Pre-register</a>
+            <a class="btn-reveal" href="#reveal">Watch the reveal</a>
+          </div>
+          <p class="platforms">PC<i class="sep"></i>PlayStation 5<i class="sep"></i>Xbox Series X|S</p>
+        </div>
+      </section>
+
+      <!-- ── The kit ───────────────────────────────────────────────── -->
+      <div class="kit">
+        <header class="kit-intro">
+          <p class="label">Service page · Take 3</p>
+          <h2 class="chapter-title">
+            <span class="oline" data-oline="lead"></span><span>Interface kit</span><span class="oline" data-oline="trail"></span>
+          </h2>
+          <p class="kit-lead">
+            Light drawn in thin lines: hairline contours, calligraphic strokes that taper, arcs that meet in a spark,
+            crystal fills. Palette Pewter &amp; Dawn, type Marcellus with EB Garamond. The light dock at the bottom
+            left moves the page from Sunspire to the Void.
+          </p>
+        </header>
+
+        <!-- 1. Light and palette -->
+        <section class="kit-section" aria-labelledby="kit-light">
+          <h3 class="kit-heading" id="kit-light"><span class="kit-heading__num">01</span>Light and palette</h3>
+          <div class="kit-ramps" data-kit="ramps"></div>
+          <p class="kit-note">
+            Roles instead of one hue: <code>base</code> backgrounds, <code>text</code>, <code>metal</code> for
+            contours and plates, <code>sun</code> and <code>void</code> for light. <code>--light</code> mixes sun into
+            void for the accent, which is used for light only: glows, fills, active marks.
+          </p>
+        </section>
+
+        <!-- 2. Type -->
+        <section class="kit-section" aria-labelledby="kit-type">
+          <h3 class="kit-heading" id="kit-type"><span class="kit-heading__num">02</span>Type</h3>
+          <div class="kit-type">
+            <div class="kit-type__row">
+              <span class="kit-cap"><code>Display</code> titles</span>
+              <p class="kit-display">The Sundered Crown</p>
+            </div>
+            <div class="kit-type__row">
+              <span class="kit-cap"><code>H2</code></span>
+              <p class="kit-h2">Only the Oathborn can carry a shard and live.</p>
+            </div>
+            <div class="kit-type__row">
+              <span class="kit-cap"><code>Label</code> buttons, navigation</span>
+              <p class="label">III<i class="sep"></i>Classes<i class="sep"></i>Choose your class</p>
+            </div>
+            <div class="kit-type__row">
+              <span class="kit-cap"><code>Lead</code></span>
+              <p class="kit-lead-sample">On the night the Crown broke, people across Aurelis woke with a mark on their skin.</p>
+            </div>
+            <div class="kit-type__row">
+              <span class="kit-cap"><code>Body</code> with <em>italic</em></span>
+              <p class="kit-body-sample">
+                The shards burn anyone who touches them, except those who bear the mark. The marked are called the
+                <em>Oathborn</em>. Many have sworn to defend the Veil.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Ornaments -->
+        <section class="kit-section" aria-labelledby="kit-ornaments">
+          <h3 class="kit-heading" id="kit-ornaments"><span class="kit-heading__num">03</span>Ornaments</h3>
+          <div class="kit-grid kit-grid--ornaments">
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-orn" data-ornament="spark"></span></div><figcaption class="kit-cap"><code>spark</code> the base sign, a point of light</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-orn kit-orn--wing" data-ornament="wing"></span></div><figcaption class="kit-cap"><code>wing</code> button ends: arcs meet in a spark</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-orn kit-orn--node" data-ornament="node"></span></div><figcaption class="kit-cap"><code>node</code> centre of lines</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-orn kit-orn--big" data-ornament="sigil"></span></div><figcaption class="kit-cap"><code>sigil</code> emblem, the O of the logo</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-orn kit-orn--endcap" data-ornament="endcap"></span></div><figcaption class="kit-cap"><code>endcap</code> ends of a link bar</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-orn" data-ornament="chevron"></span></div><figcaption class="kit-cap"><code>chevron</code> pager</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-orn" style="width: 0.875rem; height: 0.875rem" data-ornament="dot"></span></div><figcaption class="kit-cap"><code>dot</code> separators, marks</figcaption></figure>
+          </div>
+        </section>
+
+        <!-- 4. Buttons -->
+        <section class="kit-section" aria-labelledby="kit-buttons">
+          <h3 class="kit-heading" id="kit-buttons"><span class="kit-heading__num">04</span>Buttons</h3>
+          <div class="kit-grid kit-grid--buttons">
+            <figure class="kit-cell"><div class="kit-stage"><a class="btn btn--primary" href="#oath">Take the Oath</a></div><figcaption class="kit-cap"><code>.btn--primary</code> crystal · hover: light spreads, sheen, wings glow · press: flash</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><a class="btn btn--primary is-hover" href="#oath">Take the Oath</a></div><figcaption class="kit-cap">hover state, held</figcaption></figure>
+            <figure class="kit-cell" data-light="1"><div class="kit-stage"><a class="btn btn--primary" href="#void">Face the Hollow</a></div><figcaption class="kit-cap"><code>data-light="1"</code> pinned to the Void</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><a class="btn btn--ghost" href="#classes">Meet the classes</a></div><figcaption class="kit-cap"><code>.btn--ghost</code> dark glass, crystal on hover</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><a class="btn btn--primary btn--sm" href="#oath">Pre-register</a></div><figcaption class="kit-cap"><code>.btn--sm</code> header</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><a class="btn btn--primary" href="#oath" aria-disabled="true">Take the Oath</a></div><figcaption class="kit-cap">disabled</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><a class="btn-reveal" href="#reveal">Watch the reveal</a></div><figcaption class="kit-cap"><code>.btn-reveal</code> glass lozenge, its outline ripples out</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="pager"><button class="btn-icon" type="button" data-dir="prev" aria-label="Previous"></button><span class="pager__count"><b>01</b><i></i><span>14</span></span><button class="btn-icon" type="button" data-dir="next" aria-label="Next"></button></span></div><figcaption class="kit-cap"><code>.pager</code> crystal lozenges, gallery and classes</figcaption></figure>
+          </div>
+        </section>
+
+        <!-- 5. Labels and lines -->
+        <section class="kit-section" aria-labelledby="kit-labels">
+          <h3 class="kit-heading" id="kit-labels"><span class="kit-heading__num">05</span>Labels and lines</h3>
+          <div class="kit-grid kit-grid--wide">
+            <figure class="kit-cell kit-cell--span"><div class="kit-stage"><p class="eyebrow label"><span class="oline" data-oline="lead"></span><span data-kit-runes>I · The Sundered Crown</span><span class="oline" data-oline="trail"></span></p></div><figcaption class="kit-cap"><code>.eyebrow</code> chapter label, decoded from runes · <button class="kit-link" type="button" data-kit-replay="runes">replay</button></figcaption></figure>
+            <figure class="kit-cell kit-cell--span"><div class="kit-stage"><h2 class="chapter-title"><span class="oline" data-oline="lead"></span><span>Choose your class</span><span class="oline" data-oline="trail"></span></h2></div><figcaption class="kit-cap"><code>.chapter-title</code> section title</figcaption></figure>
+            <figure class="kit-cell" data-light="1"><div class="kit-stage kit-stage--tall"><div class="lockup lockup--center"><span class="label lockup__label">World boss</span><p class="lockup__title">The Hollow King</p></div></div><figcaption class="kit-cap"><code>.lockup</code> a label over a title</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage kit-stage--tall"><span class="kit-row"><span class="tag" data-frame="point">Normal / Hard</span><span class="tag tag--accent" data-frame="point">Tank</span><span class="tag" data-frame="point">Stages 1–3</span></span></div><figcaption class="kit-cap"><code>.tag</code> glass plate, hairline · <code>--accent</code> crystal</figcaption></figure>
+            <figure class="kit-cell kit-cell--span"><div class="kit-stage"><span class="oline kit-line-demo" data-oline="node"></span></div><figcaption class="kit-cap"><code>.oline[node]</code> draws from the centre · <button class="kit-link" type="button" data-kit-replay="lines">replay</button></figcaption></figure>
+          </div>
+        </section>
+
+        <!-- 6. Navigation -->
+        <section class="kit-section" aria-labelledby="kit-nav">
+          <h3 class="kit-heading" id="kit-nav"><span class="kit-heading__num">06</span>Navigation</h3>
+          <div class="kit-grid kit-grid--wide">
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-row"><a class="nav-link" href="#crown">The Crown</a><a class="nav-link is-active" href="#classes">Classes</a><a class="nav-link" href="#aurelis">Aurelis</a></span></div><figcaption class="kit-cap"><code>.nav-link</code> a stroke of light under the active link</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><nav class="chapter-nav kit-chapter-nav" aria-label="Chapter navigation sample"><ol style="--progress: 0.3"><li><a class="chapter-nav__item" href="#crown"><span class="chapter-nav__label"><b>I</b>The Crown</span></a></li><li><a class="chapter-nav__item" href="#oathborn"><span class="chapter-nav__label"><b>II</b>The Oathborn</span></a></li><li><a class="chapter-nav__item is-active" href="#classes"><span class="chapter-nav__label"><b>III</b>Classes</span></a></li><li><a class="chapter-nav__item" href="#aurelis"><span class="chapter-nav__label"><b>IV</b>Aurelis</span></a></li><li><a class="chapter-nav__item" href="#hollow-king"><span class="chapter-nav__label"><b>V</b>The Hollow King</span></a></li></ol></nav></div><figcaption class="kit-cap"><code>.chapter-nav</code> sparks; the active one held in a ring, progress on the thread</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="kit-row"><button class="sound-toggle" type="button"></button><button class="sound-toggle" type="button" aria-pressed="true"></button></span></div><figcaption class="kit-cap"><code>.sound-toggle</code> glass lozenge, off and on</figcaption></figure>
+            <figure class="kit-cell"><div class="kit-stage"><span class="scroll-hint label"><span>Scroll</span><span class="scroll-hint__track"></span></span></div><figcaption class="kit-cap"><code>.scroll-hint</code> a spark runs down</figcaption></figure>
+            <figure class="kit-cell kit-cell--span"><div class="kit-stage"><nav class="linkbar kit-linkbar" aria-label="Social links sample"><a href="#discord">Discord</a><i class="sep"></i><a href="#youtube">YouTube</a><i class="sep"></i><a href="#x">X</a><i class="sep"></i><a href="#twitch">Twitch</a></nav></div><figcaption class="kit-cap"><code>.linkbar</code> footer and socials: arcs meet at the ends, sparks between links</figcaption></figure>
+          </div>
+        </section>
+
+        <!-- 7. Surfaces and form -->
+        <section class="kit-section" aria-labelledby="kit-surfaces">
+          <h3 class="kit-heading" id="kit-surfaces"><span class="kit-heading__num">07</span>Surfaces and form</h3>
+          <div class="kit-surfaces">
+            <figure class="kit-cell">
+              <div class="media-frame kit-media" data-frame="card">
+                <div class="media-frame__inner"><img data-art="sky" alt="Sunspire at sunset" /></div>
+                <div class="media-frame__caption"><span class="label">Region</span><p class="media-frame__title">Sunspire</p></div>
+              </div>
+              <figcaption class="kit-cap"><code>.media-frame</code> hairlines, concave inner corners, brackets drawn into the frame</figcaption>
+            </figure>
+
+            <figure class="kit-cell">
+              <div class="panel kit-panel" data-frame="card">
+                <span class="tag tag--accent" data-frame="point">Knight</span>
+                <h4 class="kit-panel__title">Oath of Iron</h4>
+                <p>The party takes 30% less damage for 8 seconds.</p>
+                <p class="label kit-panel__meta">Role<i class="sep"></i>Tank</p>
+              </div>
+              <figcaption class="kit-cap"><code>.panel</code> glass over the scene</figcaption>
+            </figure>
+
+            <figure class="kit-cell">
+              <form class="kit-form" novalidate>
+                <label class="field">
+                  <span class="label">Email</span>
+                  <span class="field__control" data-frame="plaque"><input type="email" name="email" placeholder="name@mail.com" autocomplete="off" /></span>
+                </label>
+                <fieldset class="seals">
+                  <legend class="label">Platform</legend>
+                  <div class="seals__row">
+                    <label class="seal" data-frame="plaque"><input class="visually-hidden" type="checkbox" name="platform" value="pc" checked />PC</label>
+                    <label class="seal" data-frame="plaque"><input class="visually-hidden" type="checkbox" name="platform" value="ps5" />PlayStation 5</label>
+                    <label class="seal" data-frame="plaque"><input class="visually-hidden" type="checkbox" name="platform" value="xbox" />Xbox Series X|S</label>
+                  </div>
+                </fieldset>
+                <p class="kit-form__note">Concept project: this form does not send or store any data.</p>
+              </form>
+              <figcaption class="kit-cap"><code>.field</code> and <code>.seal</code> pre-registration form</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <footer class="kit-footer label">Oathborn<i class="sep"></i>Interface kit, take 3<i class="sep"></i>A concept project</footer>
+      </div>
+    </main>
+
+    <!-- Light dock for the kit page only. -->
+    <div class="kit-dock">
+      <button class="kit-dock__toggle" type="button" aria-expanded="false"><span data-ornament="dot"></span>Light</button>
+      <div class="kit-dock__panel">
+        <div class="kit-dock__row">
+          <span>Light</span>
+          <div class="kit-dock__options">
+            <input class="kit-dock__range" type="range" min="0" max="1" step="0.01" value="0" aria-label="Light, from Sunspire to the Void" />
+            <output class="kit-dock__value">0.00</output>
+            <button type="button" data-light-preset="0">Sun</button>
+            <button type="button" data-light-preset="1">Void</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/kit/main.ts"></script>
+  </body>
+</html>

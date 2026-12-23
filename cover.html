@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Oathborn · Cover for link previews</title>
+    <meta name="robots" content="noindex" />
+    <!-- Dev only. `npm run brand` photographs this page at 1200 × 630 into public/og-cover.jpg. The hero of the site, set for a small picture. -->
+    <style>
+      .hero {
+        --fs-logo: 158px;
+        height: 630px;
+        min-height: 0;
+      }
+      .hero .hero__title { top: 52px; }
+      .hero .hero__eyebrow { margin-bottom: 14px; font-size: 25px; }
+      .hero .hero__canvas { --cw: 1200px; margin-top: -418px; }
+      .hero .hero__content { bottom: 40px; }
+      .hero .hero__slogan { font-size: 34px; }
+      .hero .hero__haze::before { animation: none; }
+      .hero .glow-plate__haze { opacity: 0.45; }
+    </style>
+  </head>
+  <body>
+    <section class="hero">
+      <div class="hero__layer hero__bg" data-image="K62" data-sizes="1300px" data-alt="" data-eager></div>
+      <div class="hero__layer hero__haze hero__haze--back"></div>
+      <div class="hero__title">
+        <p class="eyebrow label hero__eyebrow glow-plate"><span class="hero__eyebrow-text">A fantasy MMORPG · Concept project</span></p>
+        <p class="wordmark"><span class="wordmark__mark"><span class="wordmark__o" data-ornament="sigil"></span><span class="wordmark__rest">athborn</span></span></p>
+      </div>
+      <div class="hero__layer hero__cut"><div class="hero__canvas"><div class="hero__figure" data-image="K54" data-sizes="1400px" data-alt="" data-eager></div></div></div>
+      <div class="hero__layer hero__haze hero__haze--front"></div>
+      <div class="hero__layer hero__shade"></div>
+      <div class="hero__content"><p class="hero__slogan"><span>The Crown is broken.</span> <span>The Veil is falling.</span> <span>Rise, Oathborn.</span></p></div>
+    </section>
+    <script type="module" src="/src/kit/cover.ts"></script>
+  </body>
+</html>

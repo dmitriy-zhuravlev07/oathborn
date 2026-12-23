@@ -1,0 +1,169 @@
+/*
+ * The ground (src/sections/ground.ts): the page's one background, fixed under
+ * all the art. Each scene is opaque: a dark base and the air of its chapter.
+ * The colours stay close to one dark navy, so the whole page reads as one
+ * place; a chapter only leans to its own side.
+ */
+
+.ground__scene,
+.ground__art,
+.ground__mist {
+  position: absolute;
+  inset: 0;
+}
+
+.ground__scene {
+  /* The base, the light in the air (--air) and where it stands. */
+  --deep: #070910;
+  --air: rgb(90 110 150);
+  --x: 60%;
+  --y: 40%;
+  visibility: hidden;
+  opacity: 0;
+  overflow: clip;
+  will-change: opacity;
+  background:
+    radial-gradient(70% 62% at var(--x) var(--y), color-mix(in oklab, var(--air) 20%, transparent), transparent 72%),
+    radial-gradient(90% 46% at 50% 108%, color-mix(in oklab, var(--air) 16%, transparent), transparent 75%),
+    linear-gradient(180deg, color-mix(in oklab, var(--air) 7%, var(--deep)), var(--deep) 55%);
+}
+
+.ground__scene--oathborn {
+  --deep: #070811;
+  --air: rgb(74 84 160);
+  --x: 30%;
+}
+
+.ground__scene--classes {
+  --deep: #080a10;
+  --air: rgb(112 122 150);
+  --x: 40%;
+}
+
+.ground__scene--world {
+  --deep: #090a10;
+  --air: rgb(168 128 92);
+  --y: 70%;
+}
+
+.ground__scene--threat {
+  --deep: #050308;
+  --air: rgb(74 44 128);
+  --x: 68%;
+  --y: 78%;
+}
+
+.ground__scene--houses {
+  --deep: #08080d;
+  --air: rgb(134 112 100);
+  --y: 30%;
+}
+
+.ground__scene--siege {
+  --deep: #0a090c;
+  --air: rgb(156 104 72);
+  --x: 30%;
+  --y: 60%;
+}
+
+.ground__scene--features {
+  --deep: #080a0f;
+  --air: rgb(92 116 140);
+  --x: 66%;
+}
+
+.ground__scene--gallery {
+  --deep: #070a12;
+  --air: rgb(78 104 156);
+  --x: 45%;
+  --y: 26%;
+}
+
+/* The slate of the sky in E12, so its picture grows out of the ground. */
+.ground__scene--oath {
+  --deep: #0a0d15;
+  --air: rgb(94 114 148);
+  --y: 20%;
+}
+
+.ground__scene--pledge {
+  --deep: #080b10;
+  --air: rgb(104 108 120);
+  --x: 50%;
+  --y: 30%;
+}
+
+/* The picture of the place: dim, sunk into the base at the edges and under
+   the header, a little larger than the screen so it can drift. */
+.ground__art {
+  inset: -4% 0;
+  will-change: transform, opacity;
+}
+
+.ground__art picture,
+.ground__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ground__art img {
+  object-fit: cover;
+  /* The pictures are painted dark (mean brightness about 10%), so they show nearly whole. */
+  opacity: var(--art, 0.9);
+}
+
+.ground__scene:has(.ground__art)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(85% 80% at 50% 48%, transparent 35%, color-mix(in srgb, var(--deep) 75%, transparent)),
+    linear-gradient(180deg, color-mix(in srgb, var(--deep) 70%, transparent), transparent 24% 70%, color-mix(in srgb, var(--deep) 60%, transparent));
+}
+
+/* Mirrored: the globe stands behind the big picture, not under the list. */
+.ground__scene--features .ground__art img {
+  transform: scaleX(-1);
+}
+
+/* ── The mist over all of them ──────────────────────────────────────── */
+
+.ground__mist {
+  overflow: clip;
+  opacity: 0;
+}
+
+.ground__mist i {
+  position: absolute;
+  left: 0;
+  top: 8%;
+  width: 260vw;
+  height: 100%;
+  background: var(--mist, none) 0 0 / 130vw 100%;
+  opacity: 0.1;
+  mask: linear-gradient(180deg, transparent, #000 45%, #000 70%, transparent);
+  animation: ground-drift 150s linear infinite;
+}
+
+.ground__mist i + i {
+  top: 30%;
+  height: 80%;
+  background-size: 65vw 100%;
+  opacity: 0.08;
+  animation-duration: 95s;
+  animation-direction: reverse;
+}
+
+/* One tile along (half the layer): the loop has no seam. */
+@keyframes ground-drift {
+  to {
+    transform: translate3d(-130vw, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ground__mist i {
+    animation: none;
+  }
+}

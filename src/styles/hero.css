@@ -1,0 +1,417 @@
+/*
+ * Hero: the key art, the wordmark and the first call to action.
+ *
+ * Art layers use z-index var(--z-art) so the WebGL embers float in front of
+ * them; the interface sits above the canvas. .hero itself must stay free of
+ * background, transform, opacity and filter (see base.css, #page).
+ *
+ * Key art: a stern warrior, arms crossed, before a kingdom sunk in haze. The
+ * background has his place filled in and he is a cut-out layer of his own,
+ * so the two move apart (intro, scroll-out) and he can later be
+ * replaced by a looping video. Layout: subtitle and wordmark at the top, his
+ * head rising over the foot of the wordmark; slogan, buttons and platforms
+ * at the foot.
+ */
+
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 40rem;
+  overflow: clip;
+}
+
+.hero__layer {
+  position: absolute;
+  z-index: var(--z-art);
+  pointer-events: none;
+}
+
+.hero__layer > picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Layers that GSAP moves (intro, scroll-out) are never placed with
+ * the CSS translate property: GSAP folds translate into its own transform
+ * and the placement gets lost. Use insets or negative margins.
+ */
+
+/*
+ * The background is a 3:2 canvas covering its layer. Extra bleed gives the
+ * intro and the scroll-out room to move.
+ */
+.hero__bg,
+.hero__cut {
+  inset: -3%;
+}
+
+.hero__bg img,
+.hero__bg .placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * The hero render has a canvas of its own. .hero__canvas rebuilds the
+ * background's 3:2 canvas inside the hero layer (covering it the same way,
+ * through container units), and the figure is placed on it in percent, so
+ * he stands on the same spot of the scene at any screen size.
+ */
+.hero__cut {
+  container-type: size;
+}
+
+.hero__canvas {
+  --cw: max(100cqw, 150cqh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--cw);
+  aspect-ratio: 3 / 2;
+  margin: calc(var(--cw) / -3) 0 0 calc(var(--cw) / -2);
+}
+
+/* K54 (1402 x 1122) on the canvas: figure centred, head over the foot of the
+   wordmark, the belt below the screen. */
+.hero__figure {
+  position: absolute;
+  left: 18.5%;
+  top: 32%;
+  width: 62.2%;
+  aspect-ratio: 1402 / 1122;
+}
+
+.hero__figure picture,
+.hero__figure img,
+.hero__figure .placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The looping clip lies exactly over the picture (same canvas), which is its
+   first frame. It fades in standing still; the picture under it is hidden only
+   then, so the two never show at half strength together. */
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s linear;
+}
+
+.hero__figure.has-video .hero__video {
+  opacity: 1;
+}
+
+.hero__figure.has-video > picture {
+  visibility: hidden;
+  transition: visibility 0s 0.45s;
+}
+
+/* Dark over the scene at the start of the intro; hero.ts fades it out. */
+.hero__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--base-950);
+  opacity: 0.6;
+}
+
+/* Layers the intro moves get their own compositor layer while it runs. */
+.is-intro .hero__bg > picture,
+.is-intro .hero__figure {
+  will-change: transform, opacity;
+}
+
+.is-intro .wordmark__rest .char {
+  will-change: transform, opacity, filter;
+}
+
+/* As the light fades, the scene is washed in violet. */
+.hero__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 35%, var(--void-500), var(--void-800) 70%);
+  mix-blend-mode: color;
+  opacity: calc(var(--light) * 0.75);
+}
+
+/* Haze bands drifting across the scene. The layer takes the scroll-out, its
+   ::before drifts on its own. */
+.hero__haze {
+  inset: 38% -20% 0;
+  --haze:
+    radial-gradient(40% 30% at 30% 55%, color-mix(in oklab, var(--sun-200) 12%, transparent), transparent 70%),
+    radial-gradient(45% 26% at 72% 62%, color-mix(in oklab, var(--sun-200) 9%, transparent), transparent 70%),
+    radial-gradient(60% 34% at 50% 80%, color-mix(in oklab, var(--base-800) 60%, transparent), transparent 75%);
+}
+
+.hero__haze::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--haze);
+  filter: blur(18px);
+  animation: haze-drift 38s ease-in-out infinite alternate;
+}
+
+.hero__haze--front {
+  inset: 60% -25% -10%;
+  --haze:
+    radial-gradient(38% 40% at 25% 60%, color-mix(in oklab, var(--base-900) 75%, transparent), transparent 70%),
+    radial-gradient(42% 40% at 80% 70%, color-mix(in oklab, var(--base-900) 70%, transparent), transparent 70%),
+    radial-gradient(30% 22% at 55% 40%, color-mix(in oklab, var(--sun-200) 6%, transparent), transparent 70%);
+}
+
+.hero__haze--front::before {
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes haze-drift {
+  to {
+    translate: 6% 0;
+  }
+}
+
+/* Shade so the interface reads over any art. */
+.hero__shade {
+  inset: 0;
+}
+
+/* ── Interface layer ────────────────────────────────────────────────── */
+
+.hero__title,
+.hero__content {
+  position: absolute;
+  z-index: var(--z-ui);
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+/* The wordmark. Its O is the sigil: the Sunfire Crown as a broken ring,
+   pierced by the line of the oath. */
+.wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-logo);
+  line-height: 1;
+  letter-spacing: var(--tracking-logo);
+  text-transform: var(--logo-case);
+  font-kerning: normal;
+  color: var(--text-50);
+}
+
+.wordmark__mark {
+  display: inline-block;
+  white-space: nowrap;
+  filter: drop-shadow(0 0.02em 0.04em rgb(0 0 0 / 0.5)) drop-shadow(0 0 0.4em var(--glow-soft));
+}
+
+.wordmark__o {
+  width: 1em;
+  height: 1em;
+  margin: 0 calc(var(--tracking-logo) - 0.1em) 0 -0.12em;
+  vertical-align: -0.16em;
+}
+
+.wordmark__o .sigil-oath {
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+
+.wordmark__rest,
+.wordmark__rest .char {
+  background-image: linear-gradient(180deg, var(--text-50) 18%, var(--metal-100) 58%, var(--metal-300) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtitle over the wordmark, on a plate of gathered light. */
+.hero__eyebrow {
+  margin-bottom: 0.7rem;
+  font-size: calc(0.9375rem * var(--label-scale));
+}
+
+.hero__eyebrow .oline {
+  --oline-w: 3.5rem;
+}
+
+.hero__slogan {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(1.125rem, 1.3vw, 1.5rem);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-title);
+  color: var(--text-strong);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
+}
+
+.hero__slogan span:last-child {
+  color: var(--accent-100);
+  text-shadow: 0 0 0.9em var(--glow);
+}
+
+.hero__buttons {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.hero__content .platforms {
+  margin-top: 1.4rem;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+
+.hero {
+  --fs-logo: clamp(4.25rem, 7.8vw, 10.5rem);
+  --content-bottom: clamp(2.5rem, 7vh, 5rem);
+}
+
+/* The title is drawn among the art layers (it comes before the hero in the
+   markup), so the hero can stand in front of the wordmark and the embers of
+   the WebGL stage drift over it. */
+.hero__title {
+  z-index: var(--z-art);
+  top: calc(var(--header-h) + clamp(2.5rem, 10vh, 7rem));
+}
+
+.hero__content {
+  bottom: var(--content-bottom);
+}
+
+/* Darkens the foot of the scene for the call to action and the top edge
+   for the header; the middle stays open. */
+.hero .hero__shade {
+  background:
+    radial-gradient(56% 40% at 50% 92%, color-mix(in oklab, var(--bg) 82%, transparent), transparent 80%),
+    linear-gradient(0deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 72%, transparent) 22%, transparent 50%),
+    linear-gradient(180deg, color-mix(in oklab, var(--base-950) 50%, transparent), transparent 16%);
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────── *
+ * The wordmark as wide as the column, the call to action in a stack under
+ * it. The picture needs nothing: its canvas covers a tall screen by height
+ * and the hero stands in the middle of it.                               */
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .hero {
+    --fs-logo: min(13.6vw, 8.5rem);
+    --content-bottom: clamp(1.75rem, 5svh, 4rem);
+    min-height: 30rem;
+  }
+
+  .hero__title {
+    top: calc(var(--header-h) + clamp(1.75rem, 8.5svh, 6.5rem));
+  }
+
+  .hero__content {
+    padding-inline: var(--gutter);
+  }
+
+  .hero__slogan {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  /* The copy stands on the picture of the hero: a taller shade. */
+  .hero .hero__shade {
+    background:
+      linear-gradient(0deg, var(--bg) 4%, color-mix(in oklab, var(--bg) 80%, transparent) 26%, transparent 56%),
+      linear-gradient(180deg, color-mix(in oklab, var(--base-950) 50%, transparent), transparent 16%);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+
+  .hero__eyebrow .oline {
+    display: none;
+  }
+
+  /* Its three sentences, one to a line. */
+  .hero__slogan span {
+    display: block;
+  }
+
+  .hero__buttons {
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 1.4rem;
+  }
+
+  /* Clear of the face on a short phone. */
+  @media (max-height: 700px) {
+    .hero__slogan {
+      font-size: 1.125rem;
+      line-height: 1.3;
+    }
+
+    .hero__content .platforms {
+      display: none;
+    }
+  }
+
+  .hero__content .platforms {
+    margin-top: 1rem;
+    letter-spacing: 0.1em;
+    color: var(--text-400);
+  }
+}
+
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .hero {
+    min-height: 0;
+  }
+
+  .hero__title {
+    top: calc(var(--header-h) + 1rem);
+  }
+
+  .hero__buttons {
+    margin-top: 1rem;
+  }
+
+  .hero__content .platforms {
+    display: none;
+  }
+}
+
+/* Placeholder for art that has not been generated yet. */
+.placeholder {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.03) 0 12px, transparent 12px 24px), var(--base-800);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__haze::before {
+    animation: none;
+  }
+}
+
+/* During the intro GSAP owns every property; CSS transitions wait. */
+.is-intro,
+.is-intro *:not(.hero__video, .hero__figure > picture) {
+  transition: none !important;
+}

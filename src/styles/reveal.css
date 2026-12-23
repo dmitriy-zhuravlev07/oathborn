@@ -1,0 +1,342 @@
+/* The trailer (src/ui/reveal.ts): the picture fills the window; a thin line of
+   controls and a cross lie over it and fade while it plays. */
+
+.reveal {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-chrome) + 11);
+  overflow: clip;
+  background: #000;
+  color: var(--text-50);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reveal[hidden],
+.reveal [hidden] {
+  display: none;
+}
+
+/* Full screen on a phone held upright whose browser cannot turn the screen: the
+   window lies on its side, its top along the right edge. If the phone is turned
+   after it, the screen is wide by itself and the window stands straight. */
+@media (orientation: portrait) {
+  .reveal.is-turned {
+    inset: 0 auto auto 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: 0 0;
+    translate: 100vw 0;
+    rotate: 90deg;
+  }
+}
+
+.reveal__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  outline: none;
+}
+
+.reveal__bar,
+.reveal__close {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Out of sight they are out of reach too: a tap meant for the film wakes them. */
+.reveal__close,
+.reveal__bar > * {
+  pointer-events: none;
+}
+
+.reveal:is(.is-awake, .is-paused, .is-ended, .is-failed) :is(.reveal__close, .reveal__bar > *) {
+  pointer-events: auto;
+}
+
+.reveal.is-awake .reveal__bar,
+.reveal.is-awake .reveal__close,
+.reveal.is-paused .reveal__bar,
+.reveal.is-paused .reveal__close,
+.reveal.is-ended .reveal__bar,
+.reveal.is-ended .reveal__close,
+.reveal.is-failed .reveal__close {
+  opacity: 1;
+  transition-duration: 0.2s;
+}
+
+html.is-cinema {
+  scrollbar-width: none;
+}
+
+/* ── The controls ───────────────────────────────────────────────────── */
+
+.reveal__bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 4.5rem max(var(--gutter), env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  background: linear-gradient(180deg, transparent, rgb(3 4 7 / 0.8));
+  pointer-events: none;
+}
+
+.reveal__key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--text-100);
+  transition:
+    color var(--dur-fast) ease,
+    filter var(--dur-fast) ease;
+}
+
+.reveal__key svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.reveal__key:hover,
+.reveal__key:focus-visible,
+.reveal__close:hover,
+.reveal__close:focus-visible {
+  outline: none;
+  color: #fff;
+  filter: drop-shadow(0 0 7px var(--glow));
+}
+
+.reveal__key:focus-visible,
+.reveal__close:focus-visible {
+  box-shadow: 0 0 0 1px var(--lum-line);
+  border-radius: 6px;
+}
+
+.reveal__sound .sound-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(var(--h));
+}
+
+.reveal__sound .sound-strike {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur) var(--ease-out);
+}
+
+.reveal__sound[aria-pressed='false'] .sound-strike {
+  stroke-dashoffset: 0;
+}
+
+.reveal__sound[aria-pressed='false'] .sound-bar {
+  opacity: 0.45;
+}
+
+.reveal__time {
+  flex: none;
+  min-width: 2.4rem;
+  font-family: var(--font-label);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-align: right;
+  color: var(--text-100);
+}
+
+.reveal__time--all {
+  text-align: left;
+  color: var(--text-300);
+}
+
+/* A hairline that fills with light, a spark where it is now. */
+.reveal__line-in {
+  --k: 0;
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--sun-300) 40%, transparent), var(--sun-100)) no-repeat 0 50% / calc(var(--k) * 100%) 2px,
+    linear-gradient(rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.24)) no-repeat 0 50% / 100% 1px;
+  outline: none;
+}
+
+.reveal__line-in::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  background: radial-gradient(closest-side, #fff 14%, var(--sun-100) 22%, color-mix(in oklab, var(--sun-300) 45%, transparent) 40%, transparent);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  transition: scale var(--dur-fast) ease;
+}
+
+.reveal__line-in::-moz-range-thumb {
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 0;
+  background: radial-gradient(closest-side, #fff 14%, var(--sun-100) 22%, transparent);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+
+.reveal__line-in:hover::-webkit-slider-thumb,
+.reveal__line-in:focus-visible::-webkit-slider-thumb {
+  scale: 1.4;
+}
+
+.reveal__close {
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: max(var(--gutter), env(safe-area-inset-right));
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--text-100);
+  filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.7));
+}
+
+.reveal__close i {
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+  clip-path: polygon(0% 50%, 30% 0%, 70% 0%, 100% 50%, 70% 100%, 30% 100%);
+  rotate: 45deg;
+}
+
+.reveal__close i + i {
+  rotate: -45deg;
+}
+
+/* ── Over the picture ───────────────────────────────────────────────── */
+
+.reveal__big {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  margin: -3rem 0 0 -3rem;
+  color: #fff;
+  background: radial-gradient(closest-side, rgb(5 7 11 / 0.6), transparent);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur) ease;
+}
+
+.reveal__big svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  translate: 2px 0;
+  filter: drop-shadow(0 0 12px var(--glow));
+}
+
+.reveal.is-paused .reveal__big {
+  opacity: 1;
+  visibility: visible;
+}
+
+.reveal__wait {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem 0 0 -1.75rem;
+  border-radius: 50%;
+  background: conic-gradient(transparent 20%, var(--sun-100));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reveal.is-waiting .reveal__wait {
+  opacity: 0.9;
+  transition: opacity 0.4s ease 0.35s;
+  animation: reveal-turn 1.1s linear infinite;
+}
+
+@keyframes reveal-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.reveal__end,
+.reveal__fail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 2rem var(--gutter);
+  text-align: center;
+  background: radial-gradient(60% 60% at 50% 50%, color-mix(in oklab, var(--accent-700) 34%, transparent), transparent);
+}
+
+/* Nothing to play, so nothing to play it with. */
+.reveal.is-failed :is(.reveal__bar, .reveal__big) {
+  display: none;
+}
+
+.reveal__fail {
+  margin: 0;
+  font-size: 1.25rem;
+  pointer-events: none;
+}
+
+.reveal__sigil {
+  width: 5.5rem;
+  height: 5.5rem;
+  filter: drop-shadow(0 0 16px var(--glow-soft));
+}
+
+.reveal__line {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 3rem);
+  line-height: 1.2;
+  color: var(--text-strong);
+}
+
+.reveal__ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.25rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 640px) {
+  .reveal:not(.is-turned) .reveal__bar {
+    gap: 0.5rem;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .reveal:not(.is-turned) .reveal__time--all {
+    display: none;
+  }
+}
+
+/* A phone on its side. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .reveal__key,
+  .reveal__close {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .reveal__sigil {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+}

@@ -1,0 +1,715 @@
+/*
+ * Chapter IX, The Oath: pre-registration (src/sections/oath.ts), and the
+ * footer.
+ *
+ * The picture stands behind the stage, the light of the page turning back to
+ * gold. At the top the title; under it the rewards: the unlocked ones on the
+ * left, the next one in a card on the right; below, the form, centred, under
+ * the sigil.
+ */
+
+.oath {
+  position: relative;
+  /* The gallery above ends in a line, not in a full screen: less air is enough. */
+  margin-top: calc(var(--chapter-gap) * 0.35);
+  padding: calc(var(--header-h) + 1.5rem) var(--edge-r) 9rem var(--edge-l);
+}
+
+/* ── The picture behind ─────────────────────────────────────────────── */
+
+/* The picture melts into the page above and below; darker on the left,
+   under the copy. */
+/* It stands still while the chapter comes in (`hold` in ground.ts), then
+   leaves with the page: the box ends where the picture rests. */
+.oath__hold {
+  --pic-h: min(126vh, 74vw);
+  inset: -114vh 0 auto;
+  height: calc(100vh + var(--pic-h));
+}
+
+.oath__backdrop {
+  position: sticky;
+  top: -14vh;
+  height: var(--pic-h);
+  z-index: var(--z-art);
+  overflow: clip;
+  /* A long, eased rise: the sky grows out of the ground without a band. */
+  mask: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.08) 8%, rgb(0 0 0 / 0.3) 17%, rgb(0 0 0 / 0.65) 26%, rgb(0 0 0 / 0.92) 35%, #000 42%, #000 58%, rgb(0 0 0 / 0.75) 70%, rgb(0 0 0 / 0.3) 84%, transparent 97%);
+  pointer-events: none;
+}
+
+.oath__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(6 7 12 / 0.82), rgb(6 7 12 / 0.35) 45%, rgb(6 7 12 / 0.1)),
+    linear-gradient(0deg, rgb(6 7 12 / 0.7), transparent 50%);
+}
+
+.oath__img {
+  position: absolute;
+  inset: -6% -2px;
+  will-change: transform;
+}
+
+.oath__img picture,
+.oath__img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.oath__img img {
+  object-fit: cover;
+  object-position: 60% 40%;
+}
+
+/* ── The head ───────────────────────────────────────────────────────── */
+
+.oath__lead {
+  max-width: 36rem;
+}
+
+.oath__label {
+  color: var(--text-200);
+}
+
+.oath__label .oline {
+  --oline-w: 3.5rem;
+}
+
+.oath__title {
+  margin-top: 1.4rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h1);
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+  color: var(--text-strong);
+  text-shadow: 0 2px 30px rgb(0 0 0 / 0.5);
+  text-wrap: balance;
+}
+
+.oath__intro {
+  max-width: 32rem;
+  margin-top: 1.25rem;
+  color: var(--text-200);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+  text-wrap: pretty;
+}
+
+/* ── The rewards ────────────────────────────────────────────────────── *
+ * Three unlocked ones stand open over the picture, each on its own line of
+ * light; the next one has a card with the count and the way left to it.  */
+
+.oath__rewards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 4vw;
+  margin-top: 8vh;
+}
+
+.oath__unlocked {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Art, line, state, name, text: the rows are shared, so a name on two lines
+     moves nothing out of step with its neighbours. */
+  grid-template-rows: repeat(5, auto);
+  column-gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reward {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  text-align: center;
+}
+
+.reward__art {
+  position: relative;
+  width: min(100%, 12rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.reward__art picture,
+.reward__art img,
+.next__art picture,
+.next__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reward__art img,
+.next__art img {
+  object-fit: contain;
+}
+
+/* The line of light the reward floats over. Its glow is a haze round the line,
+   wider than the line and fading on every side, so it shows no edge. */
+.reward__base {
+  position: relative;
+  display: block;
+  width: min(100%, 13rem);
+  height: 1px;
+  margin: 1.25rem auto 1.5rem;
+  background: linear-gradient(90deg, transparent, var(--sun-100) 35%, #fff 50%, var(--sun-100) 65%, transparent);
+}
+
+.reward__base::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6.5rem;
+  z-index: -1;
+  width: 24rem;
+  height: 17rem;
+  margin-left: -12rem;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 184 118 / 0.2),
+    rgb(255 178 110 / 0.145) 20%,
+    rgb(255 172 104 / 0.085) 42%,
+    rgb(255 168 100 / 0.035) 65%,
+    rgb(255 166 98 / 0.009) 84%,
+    transparent
+  );
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.reward__art picture {
+  transition: translate var(--dur-slow) var(--ease-out);
+}
+
+.reward:hover .reward__art picture {
+  translate: 0 -0.6rem;
+}
+
+.reward:hover .reward__base::before {
+  opacity: 1;
+}
+
+.reward__state {
+  color: var(--sun-200);
+}
+
+.reward__state b {
+  margin-right: 0.75em;
+  font-weight: inherit;
+  color: var(--text-strong);
+}
+
+.reward__name {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--text-strong);
+}
+
+.reward__text {
+  max-width: 17rem;
+  margin-top: 0.5rem;
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--text-200);
+  text-wrap: pretty;
+}
+
+.reward .reward__text {
+  margin-inline: auto;
+}
+
+/* The next one. */
+.next {
+  --frame-corner: 3.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  padding: 2.5rem 2.75rem 2.25rem;
+}
+
+/* The cards of this chapter stand over a moving picture: a plain dark glass,
+   no backdrop blur to redraw on every frame. */
+.oath .panel::before {
+  backdrop-filter: none;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lum) 7%, transparent), transparent 30%),
+    radial-gradient(80% 60% at 60% 110%, color-mix(in oklab, var(--accent-500) 18%, transparent), transparent),
+    linear-gradient(180deg, rgb(19 24 34 / 0.82), rgb(10 13 19 / 0.92));
+}
+
+.next__copy {
+  align-self: center;
+}
+
+.next__label {
+  color: var(--sun-200);
+}
+
+.next__name {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  color: var(--text-strong);
+}
+
+.next__art {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+}
+
+.next__art::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  background: radial-gradient(closest-side, rgb(255 206 150 / 0.22), transparent);
+}
+
+.next__art picture {
+  position: relative;
+}
+
+/* The count, the goal, the bar between them. */
+.next__goal {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+.next__count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  color: var(--text-300);
+}
+
+.next__num {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h2);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text-strong);
+}
+
+.next__target {
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text-300);
+}
+
+.next__bar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 1px;
+  background: var(--lum-faint);
+}
+
+.next__fill {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  width: calc(var(--fill) * 100%);
+  height: 2px;
+  background: linear-gradient(90deg, var(--sun-400), var(--sun-100) 80%, #fff);
+  box-shadow: 0 0 12px rgb(255 200 130 / 0.5);
+  transform-origin: 0 50%;
+}
+
+.next__fill::after {
+  content: '';
+  position: absolute;
+  right: -0.5rem;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  translate: 0 -50%;
+  clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%);
+  background: #fff;
+}
+
+/* ── The form ───────────────────────────────────────────────────────── */
+
+.oath__pledge {
+  display: grid;
+  justify-items: center;
+  margin-top: 8rem;
+}
+
+.oath__form {
+  --frame-corner: 3.5rem;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 44rem);
+  padding: 4rem 3.5rem 2.75rem;
+}
+
+/* The sigil on the top edge, half out of the card. */
+.oath__sigil {
+  position: absolute;
+  /* Over the contour of the card, so its line does not cross the ring. */
+  z-index: 1;
+  left: 50%;
+  top: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  color: var(--text-50);
+  filter: drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 18px var(--glow-soft));
+}
+
+.oath__sigil::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--base-900) 70%, transparent);
+}
+
+.oath__fields {
+  display: grid;
+  width: 100%;
+}
+
+.oath__platforms {
+  margin-top: 1.75rem;
+}
+
+/* The three platforms share the width of the form. */
+.oath__platforms .seals__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.oath__platforms .seal {
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  white-space: nowrap;
+}
+
+.oath__fields .field__error:empty {
+  display: none;
+}
+
+.oath__platforms .field__error {
+  display: block;
+  margin-top: 0.6rem;
+}
+
+.oath__submit {
+  justify-self: center;
+  margin-top: 2.5rem;
+}
+
+.oath__note {
+  margin-top: 1.25rem;
+  font-size: var(--fs-small);
+  font-style: italic;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────── *
+ * Low and wide: a line of light with the way back up on it, one row (the
+ * name, the links, the platforms) and one line of small print.           */
+
+.site-footer {
+  position: relative;
+  padding: 0 var(--edge-r) 2.25rem var(--edge-l);
+}
+
+.site-footer__edge {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* The line parts round the button. */
+.site-footer__edge::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--lum-line) calc(50% - 3rem),
+    transparent calc(50% - 2.25rem) calc(50% + 2.25rem),
+    var(--lum-line) calc(50% + 3rem),
+    transparent
+  );
+}
+
+.site-footer__up .btn-icon__glyph {
+  rotate: 90deg;
+}
+
+.site-footer__up:hover .btn-icon__glyph {
+  translate: 0 -2px;
+}
+
+.site-footer__main {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 3rem;
+  margin-top: 1.75rem;
+}
+
+.site-footer__wordmark {
+  font-size: clamp(1.75rem, 2vw, 2.25rem);
+  text-decoration: none;
+}
+
+.site-footer__slogan {
+  margin-top: 0.6rem;
+  color: var(--text-300);
+}
+
+.site-footer__social {
+  display: flex;
+  gap: 2.5rem;
+}
+
+.site-footer__platforms {
+  justify-self: end;
+  color: var(--text-300);
+}
+
+.site-footer__legal {
+  display: flex;
+  justify-content: space-between;
+  gap: 3rem;
+  margin-top: 1.5rem;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.site-footer__credits {
+  display: flex;
+  flex: none;
+  gap: 2rem;
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────── */
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .oath {
+    margin-top: 1.5rem;
+    padding-bottom: 5rem;
+  }
+
+  /* The picture fills a tall screen too. */
+  .oath__hold {
+    --pic-h: 120vh;
+  }
+
+  .oath__backdrop::after {
+    background: linear-gradient(0deg, rgb(6 7 12 / 0.75), rgb(6 7 12 / 0.45) 60%, rgb(6 7 12 / 0.6));
+  }
+
+  .oath__title {
+    margin-top: 1rem;
+  }
+
+  .oath__intro {
+    margin-top: 1rem;
+  }
+
+  .oath__rewards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  /* The haze ends inside the page: it would make it wider. */
+  .reward__base::before {
+    width: 36vw;
+    margin-left: -18vw;
+  }
+
+  .oath__pledge {
+    margin-top: 5.5rem;
+  }
+
+  .site-footer__main {
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem 2rem;
+  }
+
+  .site-footer__platforms {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .site-footer__legal {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  /* An unlocked reward: its picture on the left, the words beside it, a line
+     of light under both. */
+  .oath__unlocked {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 1.25rem;
+  }
+
+  .reward {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 1.25rem;
+    align-content: center;
+    text-align: left;
+  }
+
+  .reward__art {
+    grid-row: 1 / 4;
+    align-self: center;
+    width: 6.5rem;
+    margin: 0;
+  }
+
+  .reward__base {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    width: 100%;
+    margin: 1.25rem 0 0;
+    background: linear-gradient(90deg, var(--sun-100), color-mix(in oklab, var(--sun-200) 35%, transparent) 60%, transparent);
+    opacity: 0.6;
+  }
+
+  .reward__base::before {
+    display: none;
+  }
+
+  .reward__state {
+    align-self: end;
+  }
+
+  .reward__name {
+    margin-top: 0.35rem;
+  }
+
+  .reward .reward__text {
+    max-width: none;
+    margin: 0.3rem 0 0;
+    line-height: 1.45;
+  }
+
+  .next {
+    --frame-corner: 2.25rem;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+    column-gap: 1rem;
+    padding: 2rem 1.5rem 1.75rem;
+  }
+
+  .next__goal {
+    row-gap: 0.8rem;
+    margin-top: 1.25rem;
+  }
+
+  .next__count {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .next__target {
+    align-self: end;
+  }
+
+  .oath__form {
+    --frame-corner: 2.25rem;
+    padding: 3.5rem 1.5rem 2rem;
+  }
+
+  .oath__platforms .seals__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .oath__submit {
+    margin-top: 2rem;
+  }
+
+  /* The name, the links, the platforms, the small print, all on one edge. */
+  .site-footer {
+    padding-bottom: 2rem;
+  }
+
+  .site-footer__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .site-footer__social {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .site-footer__platforms {
+    letter-spacing: 0.1em;
+  }
+
+  .site-footer__legal > * {
+    white-space: normal;
+  }
+
+  .site-footer__legal > * > * {
+    white-space: nowrap;
+  }
+
+  .site-footer__credits {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+}
+
+/* A phone on its side. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .oath__rewards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+
+  .reward__base::before {
+    width: 32vw;
+    margin-left: -16vw;
+  }
+
+  .site-footer__main {
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem 2rem;
+  }
+
+  .site-footer__platforms {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

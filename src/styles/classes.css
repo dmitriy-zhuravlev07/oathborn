@@ -1,0 +1,897 @@
+/*
+ * Chapter III, Classes (src/sections/classes.ts).
+ *
+ * One screen in three columns with air between them: on the left the wheel
+ * of emblems, centred on the height of the screen (its centre off the edge,
+ * so only the right arc shows); the hero in the middle (WebGL; the pictures
+ * in .classes__hero only hold the place); the class panel on the right, under
+ * the label of the chapter. The light of the class is drawn behind the WebGL
+ * stage. --class is the colour of the chosen class.
+ */
+
+@property --class {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e9c47e;
+}
+
+.classes {
+  /* Radius of the wheel; its centre sits off the left edge of the screen. */
+  --r: min(40vh, 23vw);
+  /* Where the hero stands, and how tall it is. */
+  --hero-h: min(88vh, 52vw);
+  /* What the wheel, the hero and the panel leave free on a wide screen; it is
+     shared out between them. The labels of the chapter dots open over the panel. */
+  --spare: max(0px, 72vw - 33rem - var(--hero-h) * 2 / 3 - var(--edge-r));
+  --hero-x: calc(25% + var(--spare) * 0.4);
+  position: relative;
+  height: 100vh;
+  min-height: 46rem;
+  margin-top: var(--chapter-gap);
+  transition: --class 1.2s var(--ease-out);
+}
+
+.classes__backdrop,
+.classes__stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.classes__backdrop {
+  z-index: var(--z-art);
+  pointer-events: none;
+}
+
+/* ── Backdrop ───────────────────────────────────────────────────────── */
+
+/* The light of the class: a soft glow behind the shoulders, no edges
+   anywhere. The ground stays dark: the heroes sink into it. */
+.classes__aura {
+  position: absolute;
+  left: calc(var(--hero-x) + var(--hero-h) / 3);
+  bottom: 0;
+  width: calc(var(--hero-h) * 1.15);
+  height: 100%;
+  /* Centred by margin: GSAP scales this layer and would fold a translate in. */
+  margin-left: calc(var(--hero-h) * -0.575);
+  background:
+    radial-gradient(42% 34% at 50% 34%, color-mix(in oklab, var(--class) 24%, transparent), transparent),
+    radial-gradient(60% 46% at 50% 40%, color-mix(in oklab, var(--class) 7%, transparent), transparent);
+  mask: linear-gradient(0deg, transparent 8%, #000 45%);
+}
+
+/* ── The label of the chapter, over the panel ───────────────────────── */
+
+.classes__label {
+  color: var(--text-200);
+}
+
+.classes__label .oline {
+  --oline-w: 3.5rem;
+}
+
+/* ── The wheel ──────────────────────────────────────────────────────── */
+
+.classes__wheel {
+  position: absolute;
+  left: calc(var(--gutter) - var(--r) * 1.22);
+  top: calc(var(--header-h) + (100% - var(--header-h)) / 2 - var(--r));
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+}
+
+.wheel__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--lum);
+  filter: drop-shadow(0 0 4px var(--halo));
+  /* The ring fades out toward the top and the bottom. */
+  mask: linear-gradient(180deg, transparent 4%, #000 30%, #000 70%, transparent 96%);
+}
+
+.wheel__line {
+  fill: none;
+  stroke: var(--lum-line);
+  stroke-width: 1.2;
+  stroke-dasharray: 1 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wheel__line--soft {
+  stroke: var(--lum-faint);
+}
+
+.wheel__ticks {
+  fill: none;
+  stroke: color-mix(in oklab, var(--lum) 26%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The arc where the chosen emblem sits, lit in the colour of its class. */
+.wheel__slot {
+  fill: none;
+  stroke: color-mix(in oklab, var(--class) 55%, white);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px var(--class));
+}
+
+.wheel__emblems {
+  position: absolute;
+  inset: 0;
+}
+
+/* An emblem: a soft lozenge of dark glass; the chosen one turns to crystal
+   in the colour of its class. --near is 1 in the slot, 0 one step away. */
+.wheel__emblem {
+  --near: 0;
+  --frame-gap: 3px;
+  --frame-round: 7px;
+  position: absolute;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 6.75rem;
+  height: 6.75rem;
+  translate: -50% -50%;
+  scale: calc(0.8 + var(--near) * 0.2);
+  color: var(--text-100);
+  -webkit-tap-highlight-color: transparent;
+  transition: filter var(--dur) var(--ease-out);
+}
+
+.wheel__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lum) 12%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in oklab, var(--base-600) 85%, transparent), color-mix(in oklab, var(--base-900) 92%, transparent));
+  backdrop-filter: blur(6px);
+  transition: background var(--dur) var(--ease-out);
+}
+
+.wheel__emblem .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.wheel__emblem .frame__inner {
+  stroke: var(--lum-faint);
+}
+
+.wheel__glyph {
+  --glyph-1: var(--text-100);
+  --glyph-2: color-mix(in oklab, var(--text-100) 45%, transparent);
+  width: 4.1rem;
+  transition: scale var(--dur) var(--ease-out);
+}
+
+.wheel__emblem:hover,
+.wheel__emblem:focus-visible {
+  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--class) 45%, transparent));
+}
+
+.wheel__emblem:hover .wheel__glyph {
+  scale: 1.08;
+}
+
+.wheel__emblem.is-active {
+  filter: drop-shadow(0 0 16px color-mix(in oklab, var(--class) 55%, transparent));
+}
+
+.wheel__emblem.is-active .wheel__fill {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 55%),
+    radial-gradient(70% 60% at 50% 100%, color-mix(in oklab, var(--class) 70%, white 10%), transparent),
+    linear-gradient(180deg, color-mix(in oklab, var(--class) 62%, var(--base-700)), color-mix(in oklab, var(--class) 30%, var(--base-900)));
+}
+
+.wheel__emblem.is-active .frame__outer {
+  stroke: color-mix(in oklab, var(--class) 30%, white);
+}
+
+.wheel__emblem.is-active .frame__bloom {
+  display: block;
+  stroke: color-mix(in oklab, var(--class) 60%, transparent);
+}
+
+.wheel__emblem.is-active .wheel__glyph {
+  --glyph-1: #fff;
+  --glyph-2: color-mix(in oklab, var(--class) 40%, white 30%);
+}
+
+/* ── The hero ───────────────────────────────────────────────────────── */
+
+.classes__hero {
+  position: absolute;
+  left: var(--hero-x);
+  bottom: 0;
+  height: var(--hero-h);
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
+.classes__figure {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  mask: linear-gradient(0deg, transparent, #000 30%);
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.classes__figure.is-active {
+  opacity: 1;
+}
+
+.classes__figure picture,
+.classes__figure img,
+.classes__figure .placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Drawn on the WebGL stage instead. */
+.classes__hero.is-gl .classes__figure {
+  visibility: hidden;
+}
+
+/* ── The panel ──────────────────────────────────────────────────────── */
+
+/* A column centred on the screen below the header. Its parts keep their
+   height whatever the class (the text keeps four lines, the skill text two),
+   so nothing moves when the class or the skill changes. The panel is placed
+   by top and bottom, not translate: GSAP moves it. */
+.classes__panel {
+  position: absolute;
+  top: var(--header-h);
+  bottom: 0;
+  left: calc(var(--hero-x) + var(--hero-h) * 2 / 3 + 3vw + var(--spare) * 0.4);
+  right: var(--edge-r);
+  max-width: 33rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cls__name {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(3rem, 4.6vw, 5.75rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--text-strong);
+  text-shadow: 0 0 32px color-mix(in oklab, var(--class) 40%, transparent);
+}
+
+.cls__name .char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+/* Role, weapon, difficulty: three fields between two lines of light (the
+   same spark-led line as by the chapter labels), with a hairline and a
+   spark between each field. */
+.cls__meta {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.cls__rule {
+  --oline-w: 100%;
+  display: flex;
+}
+
+.cls__fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin: 0;
+}
+
+.cls__field {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 0 1.6rem;
+}
+
+.cls__field:first-child {
+  padding-left: 0;
+}
+
+.cls__field + .cls__field::before,
+.cls__field + .cls__field::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+.cls__field + .cls__field::before {
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--lum-faint) 30%, var(--lum-faint) 70%, transparent);
+}
+
+.cls__field + .cls__field::after {
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: -0.225rem 0 0 -0.225rem;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  background: var(--lum);
+  opacity: 0.7;
+}
+
+.cls__field dt {
+  color: var(--text-400);
+}
+
+.cls__field dd {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.75rem;
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  color: var(--text-100);
+}
+
+.cls__role-icon {
+  --glyph-1: var(--text-50);
+  --glyph-2: color-mix(in oklab, var(--class) 70%, transparent);
+  width: 1.75rem;
+}
+
+.cls__role-icon + .cls__role-icon {
+  margin-left: -0.3rem;
+}
+
+.cls__role span,
+.cls__difficulty > span:last-child {
+  white-space: nowrap;
+}
+
+/* Difficulty: three sparks, lit in the colour of the class. */
+.cls__pips {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.cls__pip {
+  width: 0.9rem;
+  height: 0.9rem;
+  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+  background: color-mix(in oklab, var(--lum) 22%, transparent);
+}
+
+.cls__pip.is-on {
+  background: radial-gradient(circle, #fff 0 18%, color-mix(in oklab, var(--class) 60%, white) 55%);
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--class) 80%, transparent));
+}
+
+/* Four lines are kept for the text, so the skills under it rarely move. */
+.cls__text {
+  min-height: calc(1.6em * 4);
+  margin-top: 1.5rem;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text-200);
+  text-wrap: pretty;
+}
+
+/* ── Skills: three tabs over one line of light ─────────────────────── */
+
+.cls__skills {
+  margin-top: 1.5rem;
+}
+
+.cls__skill-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The line under the tabs, fading toward the right as the page's lines do. */
+  background: linear-gradient(90deg, var(--lum-line), var(--lum-faint) 70%, transparent) bottom / 100% 1px no-repeat;
+}
+
+/* A tab: the icon, large and bare, over its name; the chosen one is lit in
+   the colour of the class, a soft light rising behind its icon. */
+.cls__skill {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.7rem;
+  padding: 0.4rem 0.5rem 1.1rem;
+  color: var(--text-300);
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur) var(--ease-out);
+}
+
+.cls__skill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Fades out well inside the tab, so no edge shows at its sides. */
+  background: radial-gradient(34% 62% at 50% 100%, color-mix(in oklab, var(--class) 20%, transparent), transparent);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.cls__skill-icon {
+  --glyph-1: var(--text-200);
+  --glyph-2: color-mix(in oklab, var(--text-200) 35%, transparent);
+  width: 3.5rem;
+  opacity: 0.7;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    scale var(--dur) var(--ease-out),
+    filter var(--dur) var(--ease-out);
+}
+
+.cls__skill-name {
+  font-family: var(--font-label);
+  font-size: calc(var(--fs-micro) * var(--label-scale));
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: var(--label-case);
+}
+
+.cls__skill:hover,
+.cls__skill:focus-visible {
+  color: var(--text-100);
+}
+
+.cls__skill:hover .cls__skill-icon,
+.cls__skill:focus-visible .cls__skill-icon {
+  opacity: 0.95;
+}
+
+.cls__skill:focus-visible {
+  outline: none;
+}
+
+.cls__skill.is-active {
+  color: var(--text-50);
+}
+
+.cls__skill.is-active::before {
+  opacity: 1;
+}
+
+.cls__skill.is-active .cls__skill-icon {
+  --glyph-1: #fff;
+  --glyph-2: color-mix(in oklab, var(--class) 55%, white 20%);
+  opacity: 1;
+  scale: 1.06;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--class) 40%, transparent));
+}
+
+/* The lit segment under the chosen tab: a line of the class colour with a
+   spark on its middle, sliding from tab to tab. */
+.cls__skill-bar {
+  position: absolute;
+  left: 0;
+  bottom: -0.5px;
+  width: var(--w, 33%);
+  height: 2px;
+  translate: var(--x, 0) 0;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--class) 40%, white), color-mix(in oklab, var(--class) 60%, transparent) 60%, transparent);
+  filter: drop-shadow(0 0 4px var(--class));
+  pointer-events: none;
+  transition:
+    translate 0.5s var(--ease-out),
+    width 0.5s var(--ease-out);
+}
+
+.cls__skill-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem 0 0 -0.35rem;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  background: #fff;
+}
+
+/* What the chosen skill does: two lines are kept for it. */
+.cls__skill-text {
+  min-height: calc(1.5em * 2);
+  margin-top: 1rem;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text-200);
+  text-wrap: pretty;
+}
+
+.classes__pager {
+  margin-top: 1.75rem;
+}
+
+/* The pager turns to the crystal of the class, not the light of the page. */
+.classes__pager .btn-icon {
+  --crystal-top: color-mix(in oklab, var(--class) 75%, white 10%);
+  --crystal-low: color-mix(in oklab, var(--class) 38%, var(--base-900));
+  --accent-200: var(--class);
+  --accent-100: color-mix(in oklab, var(--class) 60%, white);
+  --accent-50: color-mix(in oklab, var(--class) 30%, white);
+  --glow-soft: color-mix(in oklab, var(--class) 30%, transparent);
+  --glow: color-mix(in oklab, var(--class) 50%, transparent);
+}
+
+/* ── Two-tone icons: both layers are masks painted by CSS ───────────── */
+
+/* :where keeps this at no specificity, so the sizes set above win. */
+:where(.glyph) {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.5rem;
+  aspect-ratio: 1;
+}
+
+.glyph::before,
+.glyph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  mask: var(--glyph-b) center / contain no-repeat;
+  background: var(--glyph-2, color-mix(in oklab, var(--lum) 40%, transparent));
+}
+
+/* The masks are fetched when the chapter's turn comes (src/core/prepare.ts). */
+[data-wait] .glyph::before,
+[data-wait] .glyph::after {
+  display: none;
+}
+
+.glyph::after {
+  mask-image: var(--glyph-a);
+  background: var(--glyph-1, var(--lum));
+}
+
+/* The first tab, with the text of the class: only where the texts share a place. */
+.cls__skill--about {
+  display: none;
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────── *
+ * Everything about a class in one screen: the hero under the header; the
+ * eight emblems in a row, all in sight, where his legs fade out; the panel. The text of
+ * the class and those of its skills share one place, under four tabs. The
+ * arrows beside the name and a swipe over the hero turn to the next class
+ * too (classes.ts).                                                     */
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .classes {
+    /* Kept for the row of emblems and the panel. */
+    --panel: 30rem;
+    --room: max(11.5rem, 100svh - var(--header-h) - var(--panel));
+    --hero-h: min(var(--room) * 1.42, 140vw);
+    --hero-x: calc(50% - var(--hero-h) / 3);
+    height: auto;
+    min-height: 0;
+  }
+
+  .classes__stage {
+    position: relative;
+    inset: auto;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + var(--room)) var(--gutter) 1rem;
+    /* A swipe sideways is ours, up and down the page's. */
+    touch-action: pan-y;
+  }
+
+  .classes__aura {
+    top: 0;
+    bottom: auto;
+    height: calc(var(--header-h) + var(--hero-h));
+  }
+
+  .classes__hero {
+    top: var(--header-h);
+    bottom: auto;
+  }
+
+  /* The emblems on one line of light, point to point. */
+  .classes__wheel {
+    position: relative;
+    left: auto;
+    top: auto;
+    z-index: 1;
+    width: 100%;
+    max-width: 38rem;
+    margin-inline: auto;
+    aspect-ratio: auto;
+  }
+
+  .wheel__ring {
+    display: none;
+  }
+
+  .wheel__emblems {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .wheel__emblems::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--gutter) * -1);
+    right: calc(var(--gutter) * -1);
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--lum-line) 20%, var(--lum-line) 80%, transparent);
+  }
+
+  .wheel__emblem {
+    --frame-gap: 2px;
+    --frame-round: 4px;
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+    translate: none;
+    scale: calc(0.94 + var(--near) * 0.2);
+  }
+
+  /* No line shows through the glass. */
+  .wheel__fill {
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--lum) 12%, transparent), transparent 60%),
+      linear-gradient(180deg, var(--base-600), var(--base-900));
+    backdrop-filter: none;
+  }
+
+  .wheel__emblem.is-active {
+    z-index: 1;
+  }
+
+  .wheel__glyph {
+    width: 62%;
+  }
+
+  .classes__panel {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    max-width: 38rem;
+    margin: 1.1rem auto 0;
+  }
+
+  .classes__label {
+    display: flex;
+    justify-content: center;
+  }
+
+  .cls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cls__name {
+    margin-top: 0.5rem;
+    font-size: clamp(2.25rem, 7.4vw, 4rem);
+    text-align: center;
+  }
+
+  /* Role, weapon, difficulty in a row, without their names. */
+  .cls__meta {
+    gap: 0;
+    margin-top: 0.75rem;
+  }
+
+  .cls__rule {
+    display: none;
+  }
+
+  .cls__fields {
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+  }
+
+  .cls__field {
+    align-content: center;
+    padding: 0 1rem;
+  }
+
+  .cls__field:last-child {
+    padding-right: 0;
+  }
+
+  .cls__field dt,
+  .cls__difficulty > span:last-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .cls__field dd {
+    min-height: 2lh;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .cls__skills {
+    display: contents;
+  }
+
+  .cls__skill-tabs {
+    grid-row: 3;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 0.75rem;
+    background: linear-gradient(90deg, transparent, var(--lum-line) 20%, var(--lum-line) 80%, transparent) bottom / 100% 1px no-repeat;
+  }
+
+  .cls__skill--about {
+    display: grid;
+  }
+
+  .cls__skill {
+    gap: 0.35rem;
+    padding: 0.35rem 0.25rem 0.75rem;
+  }
+
+  .cls__skill-icon {
+    width: clamp(2.25rem, 7vw, 3.5rem);
+  }
+
+  /* The longest take two lines. */
+  .cls__skill-name {
+    align-content: center;
+    min-height: 2lh;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+  }
+
+  /* One place for all four texts, as tall as the longest. */
+  .cls__text,
+  .cls__skill-text {
+    grid-area: 4 / 1;
+    margin-top: 0.85rem;
+    font-size: var(--fs-small);
+    line-height: 1.45;
+  }
+
+  .cls__text {
+    min-height: calc(1.45em * 4);
+  }
+
+  .classes__panel:not(.is-skill) .cls__skill-text,
+  .classes__panel.is-skill .cls__text {
+    visibility: hidden;
+  }
+
+  /* The arrows on both sides of the name, clear of a swipe's reach for the hero. */
+  .classes__pager {
+    position: absolute;
+    inset: 0 4rem auto;
+    justify-content: space-between;
+    height: 6rem;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .classes__pager .btn-icon {
+    pointer-events: auto;
+  }
+
+  .classes__pager .pager__count {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .classes {
+    --panel: 24.5rem;
+  }
+
+  .classes__pager {
+    inset-inline: 0;
+    height: 4.5rem;
+  }
+
+  .classes__pager .btn-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .cls__field {
+    padding: 0 0.75rem;
+  }
+
+  /* The longest weapons in two even lines, with no room left beside them. */
+  .cls__weapon {
+    max-width: 8em;
+  }
+
+  .cls__field:first-child {
+    padding-left: 0;
+  }
+
+  .cls__field dd {
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  .cls__role-icon {
+    width: 1.4rem;
+  }
+
+  .cls__pip {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  .cls__text {
+    min-height: calc(1.45em * 6);
+  }
+
+  .cls__text,
+  .cls__skill-text {
+    font-size: 0.9688rem;
+  }
+}
+
+/* Short phones: the label gives its place to the hero. */
+@media (max-width: 640px) and (max-height: 660px) {
+  .classes {
+    --panel: 23rem;
+  }
+
+  .classes__label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .cls__name {
+    margin-top: 0;
+  }
+
+  .classes__pager {
+    height: 2.75rem;
+  }
+}
+
+/* A phone on its side: a little taller than the screen; the wheel
+   is in sight, so the arrows are left out. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .classes {
+    --hero-x: 21%;
+    --hero-h: min(88vh, 43vw);
+    height: 47rem;
+    min-height: 0;
+  }
+
+  .classes__panel {
+    justify-content: flex-start;
+    max-width: none;
+    padding-top: 1.75rem;
+  }
+
+  .classes__pager {
+    display: none;
+  }
+}

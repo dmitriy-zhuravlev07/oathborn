@@ -1,0 +1,525 @@
+/*
+ * Chapter IV, Aurelis (src/sections/world.ts).
+ *
+ * A long section; inside it the backdrop (the regions' pictures stacked on
+ * one screen, their weather, the fire along the tear, a shade for the copy)
+ * and the stage (the lead, the copy of the regions, the map) stick to the
+ * screen while the page scrolls through the six regions. Each region burns
+ * in over the one before along a torn edge; the masks are set by script.
+ */
+
+.world {
+  position: relative;
+  height: 720vh;
+  margin-top: var(--chapter-gap);
+}
+
+.world__backdrop,
+.world__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+}
+
+.world__backdrop {
+  z-index: var(--z-art);
+  pointer-events: none;
+}
+
+/* ── The regions' pictures ──────────────────────────────────────────── */
+
+.world__track,
+.world__regions {
+  position: absolute;
+  inset: 0;
+}
+
+.region-art {
+  position: absolute;
+  inset: 0;
+}
+
+/* The charred rim the fire leaves on the picture before: a ragged dark band
+   just ahead of the tear. */
+.region-art__char {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: linear-gradient(180deg, rgb(12 8 8 / 0.75), rgb(6 5 8 / 0.92));
+}
+
+.region-art__clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--base-900);
+}
+
+/* The first region comes in like a dawn: the light spreads over the picture
+   from the sun behind the castle. --dawn runs from 0 to 1. */
+.region-art.is-dawn .region-art__clip {
+  background: none;
+  mask: radial-gradient(
+    calc(var(--dawn) * 190vw) calc(var(--dawn) * 200vh) at 70% 42%,
+    #000 calc(var(--dawn) * 50%),
+    rgb(0 0 0 / 0.5) calc(18% + var(--dawn) * 50%),
+    transparent calc(60% + var(--dawn) * 40%)
+  );
+}
+
+/* Wider than the screen, so it can drift inside the mask. */
+.region-art__img {
+  position: absolute;
+  inset: 0 -6vw;
+  will-change: transform;
+}
+
+.region-art__img picture,
+.region-art__img img,
+.region-art__img .placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.region-art__img img {
+  object-fit: cover;
+}
+
+.region-art__weather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Darkens a region as the next one burns in over it. */
+.region-art__dim {
+  position: absolute;
+  inset: 0;
+  background: var(--base-950);
+  opacity: 0;
+}
+
+/* The line of fire and the embers, over all the pictures. */
+.world__fire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Dark where the copy is: the top left for the lead, the bottom for the
+   regions' copy, the right bottom corner for the map. */
+.world__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--base-950) 75%, transparent), transparent 32%),
+    linear-gradient(0deg, color-mix(in oklab, var(--base-950) 92%, transparent), color-mix(in oklab, var(--base-950) 40%, transparent) 30%, transparent 55%),
+    linear-gradient(90deg, color-mix(in oklab, var(--base-950) 55%, transparent), transparent 45%);
+}
+
+/* ── The lead ───────────────────────────────────────────────────────── */
+
+.world__head {
+  position: absolute;
+  top: calc(var(--header-h) + 3rem);
+  left: var(--edge-l);
+  z-index: 1;
+  max-width: 27rem;
+}
+
+.world__label {
+  color: var(--text-200);
+}
+
+.world__label .oline {
+  --oline-w: 3.5rem;
+}
+
+.world__title {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  color: var(--text-strong);
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.6);
+}
+
+.world__intro {
+  margin-top: 1rem;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--text-200);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.7);
+  text-wrap: pretty;
+}
+
+/* ── The regions' copy ──────────────────────────────────────────────── */
+
+.world__regions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.region {
+  position: absolute;
+  inset: 0;
+}
+
+/* The name and its line belong together; the House is a note below them. */
+.region__copy {
+  position: absolute;
+  left: var(--edge-l);
+  bottom: 4.5rem;
+  max-width: 48rem;
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.region__name {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-display);
+  line-height: 0.95;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  color: var(--text-strong);
+  text-shadow: 0 2px 30px rgb(0 0 0 / 0.55);
+}
+
+.region__text {
+  max-width: 30rem;
+  margin-top: 0.45rem;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--text-100);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
+  text-wrap: pretty;
+}
+
+.region__tag {
+  margin-top: 1.4rem;
+  color: var(--text-200);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+}
+
+.region__tag i.sep {
+  margin-left: 0;
+}
+
+/* ── The map ────────────────────────────────────────────────────────── */
+
+.world__map {
+  position: absolute;
+  right: var(--edge-r);
+  bottom: 4.5rem;
+  width: clamp(17rem, 21vw, 24rem);
+  margin: 0;
+}
+
+.world__map-label {
+  margin-bottom: 0.8rem;
+  color: var(--text-300);
+}
+
+.world__map-frame {
+  --frame-corner: 2.25rem;
+  --frame-size: 0.6rem;
+  aspect-ratio: 3 / 2;
+}
+
+.world__map-inner::after {
+  /* Only a soft vignette; the map keeps its colour. */
+  background: none;
+  box-shadow: inset 0 0 30px rgb(0 0 0 / 0.5);
+}
+
+.world__map-img {
+  position: absolute;
+  inset: 0;
+}
+
+.world__map-img picture,
+.world__map-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.world__map-img img {
+  object-fit: cover;
+  filter: saturate(0.75) brightness(0.8);
+}
+
+/* A region on the map: a small lozenge of light. The one on screen burns in
+   the colour of its region, a spark in a ring of light, with its name. */
+.world__mark {
+  --edge: 255, 255, 255;
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.world__mark-dot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The lozenge, and the ring around the one on screen. */
+.world__mark-dot::before,
+.world__mark-dot::after {
+  content: '';
+  position: absolute;
+  transition:
+    scale var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out),
+    background var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.world__mark-dot::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  rotate: 45deg;
+  border-radius: 1px;
+  background: rgb(8 10 16 / 0.75);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 0 6px rgb(0 0 0 / 0.8);
+}
+
+.world__mark-dot::after {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--edge) / 0.35), transparent);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(var(--edge)),
+    0 0 14px rgb(var(--edge) / 0.8),
+    inset 0 0 10px rgb(var(--edge) / 0.5);
+  opacity: 0;
+  scale: 0.4;
+}
+
+.world__mark.is-past .world__mark-dot::before {
+  background: rgb(255 255 255 / 0.55);
+}
+
+.world__mark:hover .world__mark-dot::before,
+.world__mark:focus-visible .world__mark-dot::before {
+  scale: 1.35;
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0 10px rgb(var(--edge) / 0.9);
+}
+
+/* The one on screen: a bright four-pointed spark in its ring. */
+.world__mark.is-active .world__mark-dot::before {
+  width: 1rem;
+  height: 1rem;
+  rotate: 0deg;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  background: #fff;
+  box-shadow: none;
+}
+
+.world__mark.is-active .world__mark-dot {
+  filter: drop-shadow(0 0 4px rgb(var(--edge))) drop-shadow(0 0 10px rgb(var(--edge) / 0.8));
+}
+
+.world__mark.is-active .world__mark-dot::after {
+  opacity: 1;
+  scale: 1;
+  animation: mark-pulse 2.6s var(--ease-out) infinite;
+}
+
+@keyframes mark-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.18;
+  }
+}
+
+/* The name, beside the mark: always for the one on screen, on hover for the
+   rest. Marks near the right edge carry it on their left. */
+.world__mark-name {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.2rem);
+  translate: 0 -50%;
+  padding: 0.3rem 0.6rem 0.25rem;
+  border-radius: var(--round-sm, 4px);
+  background: rgb(6 8 13 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  font-family: var(--font-label);
+  font-size: calc(var(--fs-micro) * var(--label-scale));
+  letter-spacing: 0.12em;
+  text-transform: var(--label-case);
+  white-space: nowrap;
+  color: var(--text-50);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.world__mark.is-flip .world__mark-name {
+  left: auto;
+  right: calc(100% + 0.2rem);
+}
+
+.world__mark.is-active .world__mark-name,
+.world__mark:hover .world__mark-name,
+.world__mark:focus-visible .world__mark-name {
+  opacity: 1;
+}
+
+.world__mark.is-active {
+  z-index: 1;
+}
+
+.world__mark:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region-art__weather,
+  .world__fire {
+    display: none;
+  }
+
+  .world__mark.is-active .world__mark-dot::after {
+    animation: none;
+  }
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────── *
+ * The lead above, the region below, the map in the corner beside its House. */
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .world__stage {
+    height: 100svh;
+  }
+
+  .world__head {
+    top: calc(var(--header-h) + 1.5rem);
+    right: var(--edge-r);
+    max-width: 30rem;
+  }
+
+  .world__title {
+    margin-top: 0.8rem;
+  }
+
+  /* On its way up it passes over the brightest part of the picture. */
+  .world__intro {
+    color: var(--text-100);
+    text-shadow:
+      0 0 2px rgb(0 0 0 / 0.55),
+      0 1px 6px rgb(0 0 0 / 0.75),
+      0 0 22px rgb(0 0 0 / 0.7);
+  }
+
+  .world__intro {
+    margin-top: 0.7rem;
+    line-height: 1.5;
+  }
+
+  /* The pictures keep their subject on the right, clear of the wide layout's copy. */
+  .region-art__img img {
+    object-position: 66% 50%;
+  }
+
+  .world__map {
+    --map: clamp(8.5rem, 34vw, 17rem);
+    width: var(--map);
+    bottom: 2rem;
+  }
+
+  .world__map-label {
+    display: none;
+  }
+
+  .region__copy {
+    --map: clamp(8.5rem, 34vw, 17rem);
+    right: var(--edge-r);
+    bottom: 2rem;
+    max-width: none;
+  }
+
+  .region__name {
+    white-space: normal;
+  }
+
+  .region__text {
+    max-width: 34rem;
+  }
+
+  /* As tall as the map, so the text above clears it. */
+  .region__tag {
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--map) * 2 / 3);
+    margin-top: 1.25rem;
+    padding-right: calc(var(--map) + 1rem);
+  }
+
+  /* The shade reaches higher: the copy is a taller block here. */
+  .world__shade {
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--base-950) 82%, transparent), color-mix(in oklab, var(--base-950) 45%, transparent) 20%, transparent 36%),
+      linear-gradient(0deg, color-mix(in oklab, var(--base-950) 94%, transparent), color-mix(in oklab, var(--base-950) 62%, transparent) 26%, transparent 56%);
+  }
+}
+
+@media (max-width: 640px) {
+  .world__map-frame {
+    --frame-corner: 1.25rem;
+    --frame-size: 0.45rem;
+  }
+
+  /* Its name stands large beside the map. */
+  .world__mark-name {
+    display: none;
+  }
+
+  .world__mark {
+    scale: 0.75;
+  }
+}
+
+/* A phone on its side: one text at a time. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .world__head {
+    top: calc(var(--header-h) + 1.25rem);
+  }
+
+  .world__intro,
+  .world__map-label {
+    display: none;
+  }
+
+  .world__map {
+    bottom: 2rem;
+  }
+
+  .region__copy {
+    bottom: 2rem;
+  }
+}

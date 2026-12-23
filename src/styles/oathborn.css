@@ -1,0 +1,345 @@
+/*
+ * Chapter II, The Oathborn (src/sections/oathborn.ts).
+ *
+ * Two and a half screens tall with a sticky backdrop and stage: the sigil on
+ * the left, large and burning with the light of Sunspire (data-light="0") in
+ * a page that has turned to the Void; the copy on the right. Small lights
+ * wake across the screen as the sigil catches fire. The backdrop (a quiet
+ * picture, E10) is drawn behind the WebGL stage, the stage in front of it;
+ * the section itself stays free of background, transform, opacity and filter.
+ */
+
+.oathborn {
+  --mark: min(84vh, 44vw);
+  /* A link comes in here, in screens from the top: the ring is drawn and catches fire (src/ui/travel.ts). */
+  --land: 0.75;
+  position: relative;
+  height: 250vh;
+}
+
+.oathborn__backdrop,
+.oathborn__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+}
+
+/* ── Backdrop ───────────────────────────────────────────────────────── */
+
+.oathborn__backdrop {
+  z-index: var(--z-art);
+  pointer-events: none;
+}
+
+/* Quiet: dim, and sunk into the page at every edge so it has no frame. */
+.oathborn__backdrop picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  /* The radial keeps the sides soft; the linear one sinks the top and the bottom. */
+  mask:
+    radial-gradient(80% 75% at 50% 50%, #000 30%, transparent 92%),
+    linear-gradient(180deg, transparent, #000 18%, #000 62%, transparent 96%);
+  mask-composite: intersect;
+}
+
+.oathborn__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+/* ── Lights across the land ─────────────────────────────────────────── */
+
+.oathborn__motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.oathborn__mote {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+}
+
+/* The element is shown by the timeline; its twinkle lives on ::before. */
+.oathborn__mote::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 24%, var(--sun-200) 48%, transparent 74%);
+  box-shadow:
+    0 0 6px color-mix(in oklab, var(--sun-200) 80%, transparent),
+    0 0 16px color-mix(in oklab, var(--sun-400) 45%, transparent);
+  animation: oathborn-twinkle var(--t) ease-in-out var(--d) infinite alternate;
+}
+
+.oathborn__mote--spark::before {
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: polygon(50% 0%, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0% 50%, 44% 44%);
+  background: radial-gradient(circle, #fff 0 12%, var(--sun-100) 30%, color-mix(in oklab, var(--sun-300) 70%, transparent) 60%);
+}
+
+@keyframes oathborn-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── The mark ───────────────────────────────────────────────────────── */
+
+.oathborn__mark {
+  position: absolute;
+  left: 28%;
+  top: 50%;
+  width: var(--mark);
+  height: var(--mark);
+  margin: calc(var(--mark) / -2) 0 0 calc(var(--mark) / -2);
+  color: var(--lum);
+}
+
+.oathborn__glow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--sun-200) 34%, transparent),
+    color-mix(in oklab, var(--sun-400) 20%, transparent) 30%,
+    color-mix(in oklab, var(--sun-600) 9%, transparent) 60%,
+    transparent
+  );
+}
+
+.oathborn__rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: oathborn-turn 160s linear infinite;
+}
+
+.oathborn__ray {
+  fill: var(--lum);
+  opacity: 0.75;
+  filter: drop-shadow(0 0 4px var(--halo));
+}
+
+@keyframes oathborn-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* The mark, as large as it would look on a hand up close. --burn (0..1) is
+   set by the timeline as it catches fire. */
+.oathborn__sigil {
+  --burn: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 calc(2px + var(--burn) * 8px) var(--halo))
+    drop-shadow(0 0 calc(var(--burn) * 30px) color-mix(in oklab, var(--accent-300) 55%, transparent));
+}
+
+.oath-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 46;
+}
+
+.oath-ring {
+  fill: color-mix(in oklab, var(--text-200) calc(100% - var(--burn) * 100%), var(--lum));
+}
+
+.oath-line {
+  fill: var(--accent-50);
+}
+
+.oath-spark {
+  fill: var(--lum);
+}
+
+.oath-spark--soft {
+  opacity: 0.6;
+}
+
+.oath-core {
+  fill: #fff;
+}
+
+.oath-hair {
+  fill: none;
+  stroke: var(--lum-faint);
+  stroke-width: 1;
+  stroke-dasharray: 1 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.oath-hair--outer {
+  stroke: color-mix(in oklab, var(--lum) 18%, transparent);
+}
+
+/* The pen of light that draws the mark. */
+.oath-pen {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.oath-pen__glow {
+  fill: color-mix(in oklab, var(--sun-200) 45%, transparent);
+  filter: blur(10px);
+}
+
+.oath-pen__spark {
+  fill: #fff;
+}
+
+/* ── Copy ───────────────────────────────────────────────────────────── */
+
+.oathborn__copy {
+  position: absolute;
+  left: 52%;
+  right: calc(var(--gutter) + 4rem);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  justify-items: start;
+  max-width: 40rem;
+}
+
+.oathborn__label {
+  color: var(--text-200);
+}
+
+.oathborn__label .oline {
+  --oline-w: 3.5rem;
+}
+
+.oathborn__title {
+  max-width: 12.5em;
+  margin-top: 1.6rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+  color: var(--text-strong);
+  text-shadow: 0 0 28px color-mix(in oklab, var(--accent-300) 26%, transparent);
+}
+
+.oathborn__text {
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+  margin-top: 2.25rem;
+  color: var(--text-300);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oathborn__rays,
+  .oathborn__mote::before {
+    animation: none;
+  }
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────── *
+ * The mark above, the copy under it, both part of the page. The mark is
+ * drawn as it comes up the screen and burns by the time the copy is read. */
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .oathborn {
+    /* The ring itself is a little over half of this. */
+    --mark: min(96vw, 46svh);
+    --land: 0;
+    height: auto;
+    scroll-margin-top: var(--header-h);
+  }
+
+  .oathborn__stage {
+    position: relative;
+    height: auto;
+    padding-bottom: 1rem;
+    /* The mark stands at the very top: its glow and rays reach over the edge. */
+    overflow: clip visible;
+  }
+
+  /* Around the mark, clear of the copy. */
+  .oathborn__motes {
+    inset: 0 0 auto;
+    height: calc(var(--mark) * 1.05);
+  }
+
+  .oathborn__mark {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0 auto;
+  }
+
+  .oathborn__copy {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    translate: none;
+    justify-items: center;
+    max-width: calc(38rem + var(--gutter) * 2);
+    margin: 0.5rem auto 0;
+    padding-inline: var(--gutter);
+    text-align: center;
+  }
+
+  .oathborn__label .oline {
+    --oline-w: 2.25rem;
+  }
+
+  /* On a phone "Only the Oathborn" always fits the first line: three lines, never four. */
+  .oathborn__title {
+    margin-top: 1.1rem;
+    font-size: min(var(--fs-h1), (100vw - var(--gutter) * 2) / 9.2);
+    line-height: 1.12;
+  }
+
+  .oathborn__text {
+    margin-top: 1.5rem;
+    color: var(--text-200);
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* A phone on its side: the copy under the header. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .oathborn__copy {
+    top: calc(50% + var(--header-h) / 2);
+    right: var(--edge-r);
+    max-width: none;
+  }
+
+  .oathborn__title {
+    margin-top: 0.8rem;
+  }
+
+  .oathborn__text {
+    gap: 0.75rem;
+    max-width: 40rem;
+    margin-top: 1.2rem;
+    line-height: 1.45;
+  }
+}

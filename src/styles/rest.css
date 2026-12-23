@@ -1,0 +1,24 @@
+/*
+ * Endless animations of chapters far from the screen are paused
+ * (src/core/rest.ts sets `is-away`). A new endless animation inside a chapter
+ * gets a line here. Named one by one, not with `*`: the browser then touches
+ * only these when the class changes, not every element of the chapter.
+ */
+.is-away .glow-plate__haze,
+.is-away .glow-plate__haze::before,
+.is-away .glow-plate__haze::after,
+.is-away .glow-plate__mote,
+.is-away .btn-reveal__ripple,
+.is-away .hero__haze::before,
+.is-away .veil__runes,
+.is-away .crown__hollow i,
+.is-away .crown__hollow::before,
+.is-away .crown__hollow::after,
+.is-away .oathborn__mote::before,
+.is-away .oathborn__rays,
+.is-away .world__mark-dot::after,
+.is-away .threat__eye,
+.is-away .threat__ground::before,
+.is-away .threat__ground::after {
+  animation-play-state: paused !important;
+}

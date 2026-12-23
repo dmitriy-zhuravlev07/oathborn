@@ -1,0 +1,278 @@
+/*
+ * Design tokens: palettes, the light parameter, type, spacing, motion, depth.
+ *
+ * Colour is split into roles, so no single hue paints the whole interface:
+ *   base   backgrounds and shades
+ *   text   type
+ *   metal  ornaments, contours and plates (the "material" of the interface)
+ *   sun    light of Sunspire        void   light of the Hollow
+ * The light parameter (--light, 0 = Sunspire, 1 = the Void) mixes sun and void
+ * into the accent ramp, which is used for light only: glows, fills, active marks.
+ *
+ * Palette: Pewter & Dawn. Type: Marcellus and Marcellus SC for titles and
+ * labels, EB Garamond for text. Light can be pinned locally with data-light.
+ */
+
+@property --light {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  /* ── Type scale ─────────────────────────────────────────────────────── */
+  --fs-logo: clamp(3.75rem, 6.6vw, 8.75rem);
+  --fs-display: clamp(3rem, 5.2vw, 6.5rem);
+  --fs-h1: clamp(2.25rem, 3.4vw, 4.25rem);
+  --fs-h2: clamp(1.75rem, 2.3vw, 2.875rem);
+  --fs-h3: clamp(1.25rem, 1.45vw, 1.75rem);
+  --fs-lead: clamp(1.125rem, 1.15vw, 1.375rem);
+  --fs-body: clamp(1rem, 1vw, 1.1875rem);
+  --fs-small: 0.9375rem;
+  --fs-label: 0.75rem;
+  --fs-micro: 0.6875rem;
+
+  /* ── Space ──────────────────────────────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --gutter: clamp(1.5rem, 4.4vw, 5.5rem);
+  --header-h: 4.5rem;
+  /* The sides of a chapter: the right one also clears the dots of the
+     chapter navigation. */
+  --edge-l: calc(var(--gutter) + 2vw);
+  --edge-r: calc(var(--gutter) + 3.5rem);
+
+  /* ── Shape: one soft radius family ──────────────────────────────────── */
+  --round-xs: 2px;
+  --round-sm: 4px;
+  --round-md: 8px;
+  --round-lg: 14px;
+
+  /* ── Motion ─────────────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-flash: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --dur-fast: 0.22s;
+  --dur: 0.5s;
+  --dur-slow: 0.9s;
+
+  /* ── Depth model ────────────────────────────────────────────────────── *
+   * The shared WebGL canvas sits at z-index 0 of the root stacking context.
+   * Art layers use --z-art (-1) to be drawn behind it, so particles and light
+   * float in front of the art and behind the interface.                     */
+  --z-art: -1;
+  --z-ui: 1;
+  --z-chrome: 20;
+  --z-cursor: 100;
+}
+
+/* ══ Palette: Pewter & Dawn ════════════════════════════════════════════ *
+ * Cold slate night, silver metal, apricot sunlight.                       */
+:root {
+  --base-950: #06080c;
+  --base-900: #0a0d13;
+  --base-850: #0e121a;
+  --base-800: #131822;
+  --base-700: #1a212d;
+  --base-600: #252e3c;
+  --base-500: #343f50;
+
+  --text-50: #f6f7f9;
+  --text-100: #e9ecf0;
+  --text-200: #d5dae1;
+  --text-300: #b7bec9;
+  --text-400: #8f98a6;
+  --text-500: #6c7584;
+  --text-600: #4d5562;
+
+  --metal-50: #f5f6f8;
+  --metal-100: #e2e6ec;
+  --metal-200: #c8ced8;
+  --metal-300: #a8b0bd;
+  --metal-400: #87909f;
+  --metal-500: #687080;
+  --metal-600: #4b5260;
+  --metal-700: #333945;
+  --metal-800: #22262f;
+
+  --sun-50: #fff5ec;
+  --sun-100: #ffe4cc;
+  --sun-200: #fccaa0;
+  --sun-300: #f3ab78;
+  --sun-400: #e18c56;
+  --sun-500: #c06e3e;
+  --sun-600: #8f512d;
+  --sun-700: #5d3520;
+  --sun-800: #392116;
+
+  --void-50: #f3f0ff;
+  --void-100: #e0d9ff;
+  --void-200: #c3b6fb;
+  --void-300: #a08ef0;
+  --void-400: #7f6be0;
+  --void-500: #6250c2;
+  --void-600: #463994;
+  --void-700: #2e2663;
+  --void-800: #1b173d;
+
+  --void-bg: #07070f;
+  --void-bg-raised: #0e0d1a;
+}
+
+/* ══ Type ══════════════════════════════════════════════════════════════ *
+ * --font-display  logo and titles      --font-label  labels, buttons, nav
+ * --font-text     body copy
+ * The small-caps face keeps the authored case (--label-case: none), so
+ * labels read as capitals with small capitals instead of a wall of caps. */
+
+:root {
+  --font-display: 'Marcellus', Georgia, serif;
+  --font-label: 'Marcellus SC', 'Marcellus', Georgia, serif;
+  --font-text: 'EB Garamond Variable', 'EB Garamond', Garamond, Georgia, serif;
+  --fw-display: 400;
+  --fw-label: 400;
+  --label-case: none;
+  --label-scale: 1.12;
+  --text-scale: 1;
+  --tracking-logo: 0.1em;
+  --tracking-title: 0.04em;
+  --tracking-label: 0.16em;
+  --tracking-button: 0.14em;
+  --logo-case: uppercase;
+}
+
+/* ══ Screens ═══════════════════════════════════════════════════════════ *
+ * The page is laid out for a wide screen; three queries rebuild it, each at
+ * the end of its scene's own file. Media queries cannot take variables, so
+ * they are written out in full, always the same way:
+ *
+ *   stacked  (orientation: portrait), (max-width: 1023px) and (min-height: 540px)
+ *            one column: tablets held upright, phones, narrow windows.
+ *            src/core/env.ts has the same query for the scripts.
+ *   phone    (max-width: 640px)
+ *            comes after `stacked` and tightens it. Under 360 the root size
+ *            follows the screen, so 320 is the same page, smaller.
+ *   low      (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape)
+ *            a phone on its side: the wide layout, drawn smaller. (A tablet on its
+ *            side, 1024 to 1279 wide, only has a smaller root size, below.)
+ *
+ * Full-height scenes: the art takes 100vh (the screen without the browser's
+ * bars, so no strip shows when they slide away), the copy 100svh (what is
+ * surely in sight).                                                        */
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  :root {
+    --fs-display: clamp(2.75rem, 8vw, 4.5rem);
+    --fs-h1: clamp(2.25rem, 6.2vw, 3.75rem);
+    --fs-h2: clamp(1.75rem, 4.4vw, 2.75rem);
+    --fs-h3: clamp(1.375rem, 3vw, 1.75rem);
+    --fs-lead: clamp(1.1875rem, 2.4vw, 1.375rem);
+    --fs-body: clamp(1.0625rem, 2.2vw, 1.25rem);
+    --fs-small: clamp(1rem, 2vw, 1.0625rem);
+    --gutter: clamp(1.25rem, 6vw, 4.5rem);
+    --header-h: 4rem;
+    --edge-l: var(--gutter);
+    --edge-r: var(--gutter);
+  }
+}
+
+/* The narrowest phones (320): the layout of 360, scaled to the screen; the
+   reading sizes shrink less. */
+@media (max-width: 359.98px) {
+  :root {
+    font-size: calc(100vw / 22.5);
+    --fs-body: 1.125rem;
+    --fs-small: 1.0625rem;
+  }
+}
+
+/* A tablet on its side: the wide layout as it is at 1280, scaled to the screen;
+   the reading sizes shrink less. */
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+  :root {
+    font-size: 1.25vw;
+    --fs-body: 1.2rem;
+    --fs-small: 1.12rem;
+  }
+}
+
+/* A phone on its side: every size follows the root, so the wide layout fits. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  :root {
+    font-size: 68%;
+    --fs-h1: 2.75rem;
+    --fs-body: 1.25rem;
+    --fs-small: 1.2rem;
+    --fs-lead: 1.4rem;
+    --fs-label: 0.95rem;
+    --fs-micro: 0.9rem;
+    --gutter: max(1.75rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    --edge-r: calc(var(--gutter) + 2vw);
+  }
+}
+
+/* Runes for the decode effect. */
+:root {
+  --font-rune: 'Noto Sans Runic', 'Segoe UI Historic', serif;
+}
+
+/* ══ Light: accent mix and semantic roles ═══════════════════════════════ *
+ * Re-declared on every element that pins its own light, so the mix is
+ * recomputed with the local value: [data-light] by hand, .light-scope from
+ * src/core/light.ts (the big parts of the page).                          */
+:root,
+.light-scope,
+[data-light] {
+  --accent-50: color-mix(in oklch, var(--void-50) calc(var(--light) * 100%), var(--sun-50));
+  --accent-100: color-mix(in oklch, var(--void-100) calc(var(--light) * 100%), var(--sun-100));
+  --accent-200: color-mix(in oklch, var(--void-200) calc(var(--light) * 100%), var(--sun-200));
+  --accent-300: color-mix(in oklch, var(--void-300) calc(var(--light) * 100%), var(--sun-300));
+  --accent-400: color-mix(in oklch, var(--void-400) calc(var(--light) * 100%), var(--sun-400));
+  --accent-500: color-mix(in oklch, var(--void-500) calc(var(--light) * 100%), var(--sun-500));
+  --accent-600: color-mix(in oklch, var(--void-600) calc(var(--light) * 100%), var(--sun-600));
+  --accent-700: color-mix(in oklch, var(--void-700) calc(var(--light) * 100%), var(--sun-700));
+  --accent-800: color-mix(in oklch, var(--void-800) calc(var(--light) * 100%), var(--sun-800));
+
+  /* Backgrounds lean towards the Void as the light fades. */
+  --bg: color-mix(in oklab, var(--void-bg) calc(var(--light) * 100%), var(--base-900));
+  --bg-raised: color-mix(in oklab, var(--void-bg-raised) calc(var(--light) * 100%), var(--base-800));
+
+  /* Semantic roles used by components. */
+  --text: var(--text-200);
+  --text-strong: var(--text-50);
+  --text-muted: var(--text-400);
+  --text-faint: var(--text-500);
+  --line: color-mix(in oklab, var(--metal-300) 55%, transparent);
+  --line-faint: color-mix(in oklab, var(--metal-300) 22%, transparent);
+  --glow: color-mix(in oklab, var(--accent-300) 50%, transparent);
+  --glow-soft: color-mix(in oklab, var(--accent-300) 22%, transparent);
+
+  /* Light lines: near-white hairlines tinted by the light. The drawing colour
+     of contours, ornaments and sparks; --halo is the glow around them. */
+  --lum: color-mix(in oklab, var(--metal-50) 68%, var(--accent-100));
+  --lum-line: color-mix(in oklab, var(--lum) 66%, transparent);
+  --lum-faint: color-mix(in oklab, var(--lum) 26%, transparent);
+  --halo: color-mix(in oklab, var(--accent-300) 80%, transparent);
+
+  /* Crystal: the accent hue at fixed lightness with its chroma raised, for
+     jewel fills (buttons, active plates). Dark warm tones turn brown at low
+     chroma; at high chroma they read as embers. */
+  --crystal-top: oklch(from var(--accent-500) 0.58 min(calc(c * 1.35), 0.165) calc(h - 6));
+  --crystal-mid: oklch(from var(--accent-600) 0.45 min(calc(c * 1.5), 0.15) calc(h - 8));
+  --crystal-low: oklch(from var(--accent-700) 0.32 min(calc(c * 1.6), 0.12) calc(h - 10));
+}
+
+[data-light='0'] {
+  --light: 0;
+}
+
+[data-light='1'] {
+  --light: 1;
+}

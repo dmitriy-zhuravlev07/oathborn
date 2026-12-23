@@ -1,0 +1,143 @@
+/*
+ * Reset and page-level rules. Colours, type and spacing come from tokens.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: calc(var(--fs-body) * var(--text-scale, 1));
+  line-height: 1.55;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+/* Shared WebGL canvas: fixed behind the content, never catches input. */
+.gl-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* On phones the canvas keeps the size of the screen without the browser's
+   bars, or it would be made anew each time they slide in or out. */
+@supports (height: 100lvh) {
+  .gl-stage {
+    bottom: auto;
+    height: 100lvh;
+  }
+}
+
+/*
+ * No z-index here on purpose: #page must not form a stacking context, so art
+ * layers with z-index: var(--z-art) can sit behind the WebGL canvas while the
+ * interface stays in front of it. The same goes for section wrappers: no
+ * background, transform, opacity or filter on them, only on their layers.
+ */
+#page {
+  position: relative;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent-400) 45%, transparent);
+  color: var(--text-50);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent-300);
+  outline-offset: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Lenis (https://github.com/darkroomengineering/lenis) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Only where the scrollbar takes no width (src/core/scroll.ts). */
+html.is-scroll-locked {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Until the intro starts, the first screen stays hidden so nothing flashes. */
+html.is-loading .hero,
+html.is-loading .site-header,
+html.is-loading .chapter-nav {
+  visibility: hidden;
+}

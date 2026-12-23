@@ -1,0 +1,41 @@
+# Dependencies and builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Logs and caches
+*.log
+.cache/
+__pycache__/
+
+# System and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Working documents: they stay on the author's machine
+/.claude/
+/CLAUDE.md
+/PLAN.md
+/CONCEPT.md
+/ART-STYLE.md
+/COPY.md
+/PROMPTS.md
+/REFERENCES.md
+/docs/
+/references/
+
+# Raw sources of the assets and local tools (what the site needs is in public/)
+/assets-raw/
+/tools/
+/scripts/*.py

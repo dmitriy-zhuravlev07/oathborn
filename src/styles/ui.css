@@ -1,0 +1,2213 @@
+/*
+ * The fantasy interface kit, take 3: light drawn in thin lines.
+ *
+ * Every element is built from the same parts (src/ui/ornaments.ts): sparks,
+ * calligraphic strokes that taper like pen lines, concave arcs meeting in a
+ * point, and double contours (src/ui/frame.ts). Materials: luminous hairlines
+ * (--lum) for contours and ornaments, crystal glass for fills, accent light
+ * for glows. Ornaments stay with their element; only sparks touch its edge.
+ */
+
+@property --frame-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --frame-gap {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --frame-corner {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --frame-round {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* ── Ornament base ───────────────────────────────────────────────────── */
+
+.ornament {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ornament .o-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ornament .o-fill {
+  fill: currentColor;
+}
+
+.ornament .o-core {
+  fill: #fff;
+}
+
+.ornament .o-soft {
+  opacity: 0.5;
+}
+
+[data-ornament] {
+  display: inline-block;
+}
+
+/* Sigil: drawn in its own units, so the ring keeps the weight of a letter. */
+.ornament--sigil .sigil-ring {
+  fill: url(#ob-logo);
+}
+
+.ornament--sigil .sigil-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  vector-effect: none;
+}
+
+.ornament--sigil .sigil-oath {
+  fill: var(--accent-100);
+}
+
+.ornament--sigil .sigil-spark {
+  fill: var(--lum);
+}
+
+/* ── Frames (src/ui/frame.ts) ────────────────────────────────────────── */
+
+[data-frame] {
+  --frame-size: 0.875rem;
+  --frame-gap: 3px;
+  --frame-round: 3px;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.frame path {
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--frame-draw, 0);
+  transition:
+    stroke var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+}
+
+.frame__outer {
+  stroke: var(--lum-line);
+}
+
+.frame__inner {
+  stroke: var(--lum-faint);
+}
+
+/* Card corners: filled calligraphic brackets (frame.ts, --frame-corner). */
+.frame .frame__corners {
+  fill: var(--lum);
+  stroke: none;
+  opacity: 0.9;
+}
+
+/* Bloom: the inner contour blurred into a soft light along the edge. */
+.frame__bloom {
+  display: none;
+  stroke-width: 4px;
+  filter: url(#ob-soften);
+}
+
+@keyframes ui-flash {
+  0% {
+    opacity: 0;
+    scale: 0.5 1;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.25 1;
+  }
+}
+
+/* ── Line ornaments ──────────────────────────────────────────────────── */
+
+.oline {
+  --oline-w: 7rem;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  width: var(--oline-w);
+  color: var(--lum);
+  vertical-align: middle;
+}
+
+.oline__rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lum-line));
+  transform-origin: right center;
+}
+
+.oline__rule--r {
+  background: linear-gradient(90deg, var(--lum-line), transparent);
+  transform-origin: left center;
+}
+
+.oline__node {
+  flex: none;
+  display: block;
+  width: 4rem;
+  height: 1rem;
+  filter: drop-shadow(0 0 3px var(--halo));
+}
+
+.oline__node--dot {
+  width: 0.6875rem;
+  height: 0.6875rem;
+}
+
+/* ── Labels ──────────────────────────────────────────────────────────── */
+
+.label {
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(var(--fs-label) * var(--label-scale));
+  letter-spacing: var(--tracking-label);
+  line-height: 1.2;
+  text-transform: var(--label-case);
+  color: var(--text-muted);
+}
+
+/* Separator: a small spark sitting on the middle of the lowercase letters. */
+i.sep {
+  display: inline-block;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin-inline: 0.75em;
+  color: var(--lum);
+  vertical-align: calc(0.32em - 0.28rem);
+  filter: drop-shadow(0 0 2px var(--halo));
+}
+
+/* Eyebrow: a label led in by a line. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.eyebrow .oline {
+  --oline-w: 4.5rem;
+}
+
+/* Lockup: a label over a title that glows a little, as names in a game UI do. */
+.lockup {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.lockup__label {
+  color: var(--accent-200);
+  text-shadow: 0 0 12px var(--glow);
+}
+
+.lockup__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h2);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.05;
+  color: var(--text-strong);
+  text-shadow:
+    0 0 2px color-mix(in oklab, var(--accent-100) 45%, transparent),
+    0 0 24px color-mix(in oklab, var(--accent-300) 50%, transparent);
+}
+
+.lockup--center {
+  justify-items: center;
+  text-align: center;
+}
+
+/*
+ * Glow plate (src/ui/controls.ts, enhanceGlowPlates): light gathered behind
+ * a short line of text, as behind a name in a game UI. A soft cloud of the
+ * accent's light with no visible edge, and motes. The letters keep their
+ * contrast with a tight shade of their own, so the plate stays all light.
+ */
+.glow-plate {
+  position: relative;
+  isolation: isolate;
+  color: var(--text-50);
+  text-shadow:
+    0 0 1px color-mix(in oklab, var(--base-950) 45%, transparent),
+    0 1px 3px color-mix(in oklab, var(--base-950) 40%, transparent),
+    0 0 16px var(--glow);
+}
+
+.glow-plate__haze,
+.glow-plate__motes {
+  position: absolute;
+  z-index: -1;
+  inset: -2.2em -16%;
+  pointer-events: none;
+}
+
+/* Cloud: taller than the line and blurred, so it has no edge to see. */
+.glow-plate__haze {
+  inset: -3.6em -12%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--accent-200) 48%, transparent) 0%,
+    color-mix(in oklab, var(--crystal-top) 40%, transparent) 22%,
+    color-mix(in oklab, var(--crystal-mid) 26%, transparent) 46%,
+    color-mix(in oklab, var(--crystal-mid) 10%, transparent) 70%,
+    transparent 100%
+  );
+  filter: blur(14px);
+  animation: glow-plate-breathe 7s ease-in-out infinite alternate;
+}
+
+/* Two softer clouds drift against each other, so the light moves. */
+.glow-plate__haze::before,
+.glow-plate__haze::after {
+  content: '';
+  position: absolute;
+  inset: 22% 24%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent-300) 30%, transparent), transparent);
+  animation: glow-plate-wisp 11s ease-in-out infinite alternate;
+}
+
+.glow-plate__haze::before {
+  translate: -22% -8%;
+}
+
+.glow-plate__haze::after {
+  translate: 22% 10%;
+  animation-duration: 13s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes glow-plate-wisp {
+  from {
+    opacity: 0.5;
+    scale: 0.9 1;
+  }
+  to {
+    opacity: 1;
+    scale: 1.15 0.85;
+  }
+}
+
+.glow-plate__mote {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, var(--lum) 45%, transparent 70%);
+  box-shadow: 0 0 6px var(--halo);
+  opacity: 0;
+  animation: glow-plate-mote var(--t) ease-in-out var(--d) infinite;
+}
+
+.glow-plate__mote--spark {
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: polygon(50% 0%, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0% 50%, 44% 44%);
+  background: radial-gradient(circle, #fff 0 12%, var(--lum) 30%, color-mix(in oklab, var(--accent-200) 70%, transparent) 60%);
+}
+
+@keyframes glow-plate-breathe {
+  to {
+    opacity: 0.8;
+    scale: 1.04 1;
+  }
+}
+
+@keyframes glow-plate-mote {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4em) scale(0.4);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-0.2em) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1.1em) scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-plate__haze,
+  .glow-plate__haze::before,
+  .glow-plate__haze::after,
+  .glow-plate__mote {
+    animation: none;
+  }
+
+  .glow-plate__mote {
+    opacity: 0.6;
+  }
+}
+
+/* Tag: a small glass plate with pointed ends and a light hairline. */
+.tag {
+  --frame-size: 0.55rem;
+  --frame-gap: 2px;
+  --frame-round: 5px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.625rem;
+  padding: 0.0625rem 1.05rem 0;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(var(--fs-micro) * var(--label-scale));
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: var(--label-case);
+  white-space: nowrap;
+  color: var(--text-50);
+}
+
+.tag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lum) 16%, transparent), transparent 60%),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--base-600) 80%, transparent),
+      color-mix(in oklab, var(--base-900) 90%, transparent)
+    );
+  backdrop-filter: blur(6px);
+}
+
+.tag .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.tag .frame__inner {
+  stroke: var(--lum-faint);
+}
+
+.tag--accent::before {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 60%),
+    linear-gradient(180deg, var(--crystal-top), var(--crystal-low));
+}
+
+.tag--accent .frame__outer {
+  stroke: var(--lum);
+}
+
+/* Rune decode (src/ui/rune-text.ts). */
+.rune-char {
+  display: inline-block;
+  text-align: center;
+  white-space: pre;
+}
+
+.rune-char.is-hidden {
+  opacity: 0;
+}
+
+.rune-char.is-rune {
+  font-family: var(--font-rune);
+  font-weight: 400;
+  color: var(--accent-200);
+  text-shadow: 0 0 0.6em var(--glow);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── *
+ * Crystal: a jewel fill that is lighter at both ends and glows from below,
+ * a light hairline with a softer inner line and a bloom along the edge, and
+ * a wing of converging arcs at each end with a spark on the vertex.        */
+
+.btn {
+  --frame-size: 1.1rem;
+  --frame-gap: 3px;
+  --frame-round: 8px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.0625rem 4.25rem 0;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(0.8125rem * var(--label-scale));
+  letter-spacing: var(--tracking-button);
+  line-height: 1;
+  text-transform: var(--label-case);
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--text-50);
+  transition: color var(--dur-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn__label {
+  position: relative;
+  padding-left: var(--tracking-button);
+  text-shadow:
+    0 0 10px color-mix(in oklab, var(--accent-100) 45%, transparent),
+    0 1px 1px rgb(0 0 0 / 0.3);
+}
+
+.btn__glow {
+  position: absolute;
+  inset: -70% -12%;
+  z-index: -2;
+  background: radial-gradient(closest-side, var(--glow-soft), transparent);
+  opacity: 0;
+  scale: 0.9;
+  pointer-events: none;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    scale var(--dur) var(--ease-out);
+}
+
+.btn__fill,
+.btn__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+}
+
+.btn__fill {
+  background:
+    radial-gradient(12% 60% at 3% 50%, color-mix(in oklab, var(--accent-50) 60%, transparent), transparent),
+    radial-gradient(12% 60% at 97% 50%, color-mix(in oklab, var(--accent-50) 60%, transparent), transparent),
+    radial-gradient(28% 100% at 6% 50%, color-mix(in oklab, var(--accent-300) 40%, transparent), transparent),
+    radial-gradient(28% 100% at 94% 50%, color-mix(in oklab, var(--accent-300) 40%, transparent), transparent),
+    radial-gradient(50% 110% at 50% 125%, color-mix(in oklab, var(--accent-300) 45%, transparent), transparent),
+    linear-gradient(180deg, var(--crystal-top), var(--crystal-mid) 55%, var(--crystal-low));
+  transition: filter var(--dur) var(--ease-out);
+}
+
+.btn__fill::before,
+.btn__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Gloss: the upper part catches the light. */
+.btn__fill::before {
+  clip-path: var(--frame-clip-inner);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.04) 45%, transparent 70%);
+}
+
+/* Press flash. */
+.btn__fill::after {
+  background: radial-gradient(50% 120% at 50% 50%, color-mix(in oklab, var(--accent-50) 80%, transparent), transparent 70%);
+  opacity: 0;
+}
+
+.btn.is-flash .btn__fill::after {
+  animation: ui-flash 0.55s var(--ease-flash);
+}
+
+.btn__sheen {
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in oklab, var(--accent-50) 34%, transparent) 50%,
+    transparent 60%
+  );
+  background-size: 260% 100%;
+  background-position: 125% 0;
+  transition: background-position 1.1s var(--ease-out);
+}
+
+.btn .frame__outer {
+  stroke: var(--lum);
+}
+
+.btn .frame__inner {
+  stroke: color-mix(in oklab, var(--lum) 34%, transparent);
+}
+
+.btn .frame__bloom {
+  display: block;
+  stroke: color-mix(in oklab, var(--accent-100) 45%, transparent);
+}
+
+/* Wings: the vertex of the button sits on the spark, 4.5/52 of the width in. */
+.btn__wing {
+  --wing-w: 4.5rem;
+  position: absolute;
+  top: 50%;
+  width: var(--wing-w);
+  height: calc(var(--wing-w) * 24 / 52);
+  color: var(--lum);
+  pointer-events: none;
+  translate: 0 -50%;
+  filter: drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 7px color-mix(in oklab, var(--accent-300) 45%, transparent));
+  transition:
+    translate var(--dur) var(--ease-out),
+    filter var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+}
+
+.btn__wing--l {
+  left: calc(var(--wing-w) * -4.5 / 52);
+}
+
+.btn__wing--r {
+  right: calc(var(--wing-w) * -4.5 / 52);
+  scale: -1 1;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  color: #fff;
+}
+
+.btn:focus-visible {
+  outline: none;
+}
+
+.btn:hover .btn__glow,
+.btn:focus-visible .btn__glow {
+  opacity: 1;
+  scale: 1;
+}
+
+.btn:hover .btn__fill,
+.btn:focus-visible .btn__fill {
+  filter: brightness(1.16) saturate(1.08);
+}
+
+.btn:hover .btn__sheen,
+.btn:focus-visible .btn__sheen {
+  background-position: -25% 0;
+}
+
+.btn:hover .btn__wing,
+.btn:focus-visible .btn__wing {
+  filter: drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 10px var(--halo));
+}
+
+.btn:hover .btn__wing--l,
+.btn:focus-visible .btn__wing--l {
+  translate: -2px -50%;
+}
+
+.btn:hover .btn__wing--r,
+.btn:focus-visible .btn__wing--r {
+  translate: 2px -50%;
+}
+
+.btn:active .btn__fill {
+  filter: brightness(1.3);
+}
+
+/* Primary keeps a faint light around it at rest. */
+.btn--primary .btn__glow {
+  opacity: 0.4;
+}
+
+/* Ghost: dark glass with a light hairline; the crystal colour comes on hover. */
+.btn--ghost .btn__fill {
+  background:
+    radial-gradient(22% 80% at 0% 50%, color-mix(in oklab, var(--lum) 12%, transparent), transparent),
+    radial-gradient(22% 80% at 100% 50%, color-mix(in oklab, var(--lum) 12%, transparent), transparent),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--base-600) 60%, transparent),
+      color-mix(in oklab, var(--base-900) 78%, transparent)
+    );
+  backdrop-filter: blur(8px);
+}
+
+.btn--ghost .btn__fill::before {
+  opacity: 0.5;
+}
+
+.btn--ghost .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.btn--ghost .frame__inner {
+  stroke: var(--lum-faint);
+}
+
+.btn--ghost .frame__bloom {
+  display: none;
+}
+
+.btn--ghost .btn__wing {
+  opacity: 0.75;
+  filter: drop-shadow(0 0 3px var(--glow-soft));
+}
+
+.btn--ghost:hover .btn__fill,
+.btn--ghost:focus-visible .btn__fill {
+  background:
+    radial-gradient(22% 80% at 0% 50%, color-mix(in oklab, var(--accent-100) 35%, transparent), transparent),
+    radial-gradient(22% 80% at 100% 50%, color-mix(in oklab, var(--accent-100) 35%, transparent), transparent),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--crystal-mid) 70%, transparent),
+      color-mix(in oklab, var(--crystal-low) 82%, transparent)
+    );
+  filter: none;
+}
+
+.btn--ghost:hover .frame__outer,
+.btn--ghost:focus-visible .frame__outer {
+  stroke: var(--lum);
+}
+
+.btn--ghost:hover .btn__wing,
+.btn--ghost:focus-visible .btn__wing {
+  opacity: 1;
+}
+
+/* Small: header and compact places. */
+.btn--sm {
+  --frame-size: 0.85rem;
+  --frame-gap: 2px;
+  --frame-round: 6px;
+  min-height: 2.5rem;
+  padding-inline: 3rem;
+  font-size: calc(0.6875rem * var(--label-scale));
+}
+
+.btn--sm .btn__wing {
+  --wing-w: 3.1rem;
+}
+
+/* Disabled. */
+.btn[aria-disabled='true'],
+.btn:disabled {
+  opacity: 0.42;
+  pointer-events: none;
+  filter: saturate(0.2);
+}
+
+/* Forced hover state for the kit page. */
+.btn.is-hover {
+  color: #fff;
+}
+
+.btn.is-hover .btn__glow {
+  opacity: 1;
+  scale: 1;
+}
+
+.btn.is-hover .btn__fill {
+  filter: brightness(1.16) saturate(1.08);
+}
+
+.btn.is-hover .btn__sheen {
+  background-position: 50% 0;
+}
+
+.btn.is-hover .btn__wing {
+  filter: drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 10px var(--halo));
+}
+
+.btn.is-hover .btn__wing--l {
+  translate: -2px -50%;
+}
+
+.btn.is-hover .btn__wing--r {
+  translate: 2px -50%;
+}
+
+/* Reveal: a glass lozenge with a play mark, the same family as the pager;
+   its outline ripples out. Fills with crystal on hover. */
+.btn-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(0.8125rem * var(--label-scale));
+  letter-spacing: var(--tracking-button);
+  text-transform: var(--label-case);
+  text-decoration: none;
+  color: var(--text-strong);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-reveal__gem {
+  --frame-gap: 3px;
+  --frame-round: 6px;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  color: #fff;
+  filter: drop-shadow(0 0 12px color-mix(in oklab, var(--accent-300) 28%, transparent));
+  transition: filter var(--dur) var(--ease-out);
+}
+
+.btn-reveal__fill,
+.btn-reveal__crystal {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+}
+
+.btn-reveal__fill {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 50%),
+    radial-gradient(60% 55% at 50% 100%, color-mix(in oklab, var(--accent-300) 40%, transparent), transparent),
+    color-mix(in oklab, var(--base-900) 72%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.btn-reveal__crystal {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 55%),
+    radial-gradient(70% 60% at 50% 100%, color-mix(in oklab, var(--accent-200) 55%, transparent), transparent),
+    linear-gradient(180deg, var(--crystal-top), var(--crystal-low));
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.btn-reveal__gem .frame__outer {
+  stroke: var(--lum);
+}
+
+.btn-reveal__gem .frame__inner {
+  stroke: color-mix(in oklab, var(--lum) 34%, transparent);
+}
+
+.btn-reveal__gem .frame__bloom {
+  display: block;
+  stroke: color-mix(in oklab, var(--accent-100) 35%, transparent);
+}
+
+.btn-reveal__play {
+  width: 1rem;
+  height: 1rem;
+  translate: 1px 0;
+  filter: drop-shadow(0 0 4px var(--halo));
+  transition: scale var(--dur) var(--ease-out);
+}
+
+/* The outline of the lozenge, rippling out. */
+.btn-reveal__ripple {
+  position: absolute;
+  inset: 14.6%;
+  border: 1px solid var(--lum-line);
+  border-radius: 5px;
+  rotate: 45deg;
+  opacity: 0;
+  animation: reveal-ripple 3.6s var(--ease-out) infinite 1.5s;
+  pointer-events: none;
+}
+
+@keyframes reveal-ripple {
+  0% {
+    opacity: 0.8;
+    scale: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+
+.btn-reveal__text {
+  position: relative;
+  padding-block: 0.4rem;
+  transition: color var(--dur-fast) ease;
+}
+
+.btn-reveal__text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--lum), transparent);
+  scale: 0 1;
+  transform-origin: left center;
+  transition: scale 0.7s var(--ease-out);
+}
+
+.btn-reveal:hover .btn-reveal__crystal,
+.btn-reveal:focus-visible .btn-reveal__crystal {
+  opacity: 1;
+}
+
+.btn-reveal:hover .btn-reveal__gem,
+.btn-reveal:focus-visible .btn-reveal__gem {
+  filter: drop-shadow(0 0 14px var(--glow));
+}
+
+.btn-reveal:hover .btn-reveal__ripple,
+.btn-reveal:focus-visible .btn-reveal__ripple {
+  animation-duration: 1.6s;
+  animation-delay: 0s;
+}
+
+.btn-reveal:hover .btn-reveal__play,
+.btn-reveal:focus-visible .btn-reveal__play {
+  scale: 1.12;
+}
+
+.btn-reveal:hover .btn-reveal__text,
+.btn-reveal:focus-visible .btn-reveal__text {
+  color: #fff;
+}
+
+.btn-reveal:hover .btn-reveal__text::after,
+.btn-reveal:focus-visible .btn-reveal__text::after {
+  scale: 1 1;
+}
+
+.btn-reveal:focus-visible {
+  outline: none;
+}
+
+/* Icon button: a crystal lozenge, like the action marks in a game UI. */
+.btn-icon {
+  --frame-gap: 3px;
+  --frame-round: 5px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: #fff;
+  filter: drop-shadow(0 0 10px var(--glow-soft));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-icon__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 55%),
+    radial-gradient(70% 60% at 50% 100%, color-mix(in oklab, var(--accent-200) 55%, transparent), transparent),
+    linear-gradient(180deg, var(--crystal-top), var(--crystal-low));
+  transition: filter var(--dur) var(--ease-out);
+}
+
+.btn-icon__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent-50) 80%, transparent), transparent 65%);
+  opacity: 0;
+}
+
+.btn-icon.is-flash .btn-icon__fill::after {
+  animation: ui-flash 0.5s var(--ease-flash);
+}
+
+.btn-icon .frame__outer {
+  stroke: var(--lum);
+}
+
+.btn-icon .frame__inner {
+  stroke: color-mix(in oklab, var(--lum) 34%, transparent);
+}
+
+.btn-icon .frame__bloom {
+  display: block;
+  stroke: color-mix(in oklab, var(--accent-100) 45%, transparent);
+}
+
+/* Quiet: pewter instead of the crystal, for closing. */
+.btn-icon--quiet .btn-icon__fill {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%),
+    linear-gradient(180deg, var(--metal-600), var(--metal-800));
+}
+
+.btn-icon--quiet .frame__outer {
+  stroke: color-mix(in oklab, var(--metal-100) 70%, transparent);
+}
+
+.btn-icon--quiet .frame__bloom {
+  display: none;
+}
+
+.btn-icon--quiet,
+.btn-icon--quiet:hover,
+.btn-icon--quiet:focus-visible {
+  filter: none;
+}
+
+.btn-icon__glyph {
+  width: 1rem;
+  height: 1rem;
+  filter: drop-shadow(0 0 3px var(--halo));
+  transition: translate var(--dur) var(--ease-out);
+}
+
+.btn-icon[data-dir='next'] .btn-icon__glyph {
+  scale: -1 1;
+}
+
+.btn-icon:hover .btn-icon__fill,
+.btn-icon:focus-visible .btn-icon__fill {
+  filter: brightness(1.25);
+}
+
+.btn-icon:hover,
+.btn-icon:focus-visible {
+  filter: drop-shadow(0 0 12px var(--glow));
+}
+
+.btn-icon:hover .btn-icon__glyph {
+  translate: -2px 0;
+}
+
+.btn-icon[data-dir='next']:hover .btn-icon__glyph {
+  translate: 2px 0;
+}
+
+.btn-icon:focus-visible {
+  outline: none;
+}
+
+/* ── Link bar: a glass strip of links (footer, socials) ──────────────── */
+
+.linkbar {
+  --frame-gap: 4px;
+  --frame-round: 2px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 4rem;
+  padding: 0.5rem 4.5rem;
+}
+
+.linkbar__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lum) 10%, transparent), transparent 40%),
+    radial-gradient(60% 140% at 50% 120%, color-mix(in oklab, var(--accent-500) 28%, transparent), transparent),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--base-600) 55%, transparent),
+      color-mix(in oklab, var(--base-800) 75%, transparent)
+    );
+  backdrop-filter: blur(12px);
+}
+
+.linkbar .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.linkbar .frame__inner {
+  stroke: var(--lum-faint);
+}
+
+/* The ends: arcs from the corners meeting inside, a spark on the edge. */
+.linkbar__end {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 2.5rem;
+  color: var(--lum-line);
+  pointer-events: none;
+}
+
+.linkbar__end--l {
+  left: 4px;
+}
+
+.linkbar__end--r {
+  right: 4px;
+  scale: -1 1;
+}
+
+.linkbar__spark {
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--lum);
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 3px var(--halo)) drop-shadow(0 0 10px var(--halo));
+}
+
+.linkbar a {
+  padding: 0.5rem 0.25rem;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(0.75rem * var(--label-scale));
+  letter-spacing: var(--tracking-label);
+  text-transform: var(--label-case);
+  text-decoration: none;
+  color: var(--text-200);
+  transition:
+    color var(--dur-fast) ease,
+    text-shadow var(--dur) var(--ease-out);
+}
+
+.linkbar a:hover,
+.linkbar a:focus-visible {
+  color: #fff;
+  text-shadow: 0 0 12px var(--halo);
+  outline: none;
+}
+
+.linkbar .sep {
+  margin-inline: 1.25rem;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-chrome);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
+  transition: translate 0.7s var(--ease-out);
+}
+
+.site-header.is-hidden {
+  translate: 0 -150%;
+}
+
+/* Reached with the keyboard it comes back. */
+.site-header.is-hidden:has(:focus-visible) {
+  translate: 0 0;
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -3rem;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--base-950) 80%, transparent),
+    color-mix(in oklab, var(--base-950) 40%, transparent) 55%,
+    transparent
+  );
+  pointer-events: none;
+  transition: background var(--dur) ease;
+}
+
+.site-header.is-scrolled::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--base-950) 94%, transparent),
+    color-mix(in oklab, var(--base-950) 78%, transparent) 60%,
+    transparent
+  );
+}
+
+.site-header__rule {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--lum-faint) 14%,
+    var(--lum-line) 44%,
+    var(--lum-line) 56%,
+    var(--lum-faint) 86%,
+    transparent
+  );
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.site-header__logo {
+  justify-self: start;
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: var(--tracking-logo);
+  text-transform: var(--logo-case);
+  text-decoration: none;
+  color: var(--text-50);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+}
+
+/* The same sigil O as the wordmark, at the size of the letters. */
+.site-header__sigil {
+  width: 1em;
+  height: 1em;
+  margin-left: -0.08em;
+  vertical-align: -0.16em;
+  transition: filter var(--dur) var(--ease-out);
+}
+
+.site-header__name {
+  background-image: linear-gradient(180deg, var(--text-50) 18%, var(--metal-100) 58%, var(--metal-300) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.site-header__logo:hover .site-header__sigil,
+.site-header__logo:focus-visible .site-header__sigil {
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 2.2vw, 2.5rem);
+}
+
+.site-header__actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding-block: 0.5rem;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(0.8125rem * var(--label-scale));
+  letter-spacing: 0.1em;
+  text-transform: var(--label-case);
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--text-200);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.65);
+  transition: color var(--dur-fast) ease;
+}
+
+/* A stroke of light under the active link: it swells in the middle and
+   tapers to nothing at both ends, like a pen line. */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: -0.4rem;
+  right: -0.4rem;
+  bottom: 0.05rem;
+  height: 2px;
+  background: radial-gradient(closest-side, var(--lum), color-mix(in oklab, var(--lum) 40%, transparent) 55%, transparent);
+  filter: drop-shadow(0 0 3px var(--halo));
+  opacity: 0;
+  scale: 0.2 1;
+  transition:
+    opacity var(--dur) ease,
+    scale var(--dur) var(--ease-out);
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--text-strong);
+}
+
+.nav-link:hover::after {
+  opacity: 0.45;
+  scale: 0.6 1;
+}
+
+.nav-link.is-active {
+  color: var(--text-strong);
+}
+
+.nav-link.is-active::after {
+  opacity: 1;
+  scale: 1 1;
+}
+
+/* Sound toggle: a small glass lozenge with five bars that play when on. */
+.sound-toggle {
+  --frame-gap: 2px;
+  --frame-round: 4px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  color: var(--lum);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sound-toggle__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 50%),
+    radial-gradient(60% 55% at 50% 100%, color-mix(in oklab, var(--accent-300) 30%, transparent), transparent),
+    color-mix(in oklab, var(--base-900) 70%, transparent);
+  backdrop-filter: blur(6px);
+  transition: background var(--dur) var(--ease-out);
+}
+
+.sound-toggle .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.sound-toggle .frame__inner {
+  stroke: color-mix(in oklab, var(--lum) 18%, transparent);
+}
+
+.sound-toggle__bars {
+  width: 1.125rem;
+  height: 0.95rem;
+  filter: drop-shadow(0 0 3px var(--halo));
+}
+
+.sound-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  scale: 1 var(--h, 0.5);
+  opacity: 0.6;
+  transition:
+    scale var(--dur) var(--ease-out),
+    opacity var(--dur) ease;
+}
+
+/* Off: the wave is struck through. The strike draws away when sound comes on. */
+.sound-strike {
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.8));
+  transition: stroke-dashoffset var(--dur) var(--ease-out);
+}
+
+.sound-toggle[aria-pressed='true'] .sound-bar {
+  opacity: 1;
+}
+
+.sound-toggle[aria-pressed='true'] .sound-strike {
+  stroke-dashoffset: 1;
+}
+
+.sound-toggle[aria-pressed='true'] {
+  color: var(--accent-50);
+}
+
+.sound-toggle[aria-pressed='true'] .sound-bar {
+  animation: sound-bar 1.1s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.23s);
+}
+
+.sound-toggle[aria-pressed='true'] .frame__outer,
+.sound-toggle:hover .frame__outer {
+  stroke: var(--lum);
+}
+
+.sound-toggle[aria-pressed='true'] .sound-toggle__fill {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%),
+    radial-gradient(70% 60% at 50% 100%, color-mix(in oklab, var(--accent-200) 50%, transparent), transparent),
+    linear-gradient(180deg, var(--crystal-top), var(--crystal-low));
+}
+
+.sound-toggle:focus-visible {
+  outline: none;
+}
+
+.sound-toggle:focus-visible .frame__outer {
+  stroke: var(--lum);
+}
+
+@keyframes sound-bar {
+  0% {
+    scale: 1 0.25;
+  }
+  50% {
+    scale: 1 0.9;
+  }
+  100% {
+    scale: 1 0.45;
+  }
+}
+
+/* ── Chapter navigation ──────────────────────────────────────────────── */
+
+.chapter-nav {
+  position: fixed;
+  right: calc(var(--gutter) * 0.45);
+  top: 50%;
+  z-index: var(--z-chrome);
+  translate: 0 -50%;
+}
+
+/* While the labels are shown the whole right edge of the screen falls into
+   shade, top to bottom, like the header does at the top: a plain vignette with
+   no shape of its own, so the labels read over bright art. */
+.chapter-nav::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(var(--gutter) * -0.45);
+  z-index: -1;
+  width: 27rem;
+  height: 100vh;
+  translate: 0 -50%;
+  background: linear-gradient(
+    270deg,
+    rgb(6 8 12 / 0.88),
+    rgb(6 8 12 / 0.8) 30%,
+    rgb(6 8 12 / 0.55) 55%,
+    rgb(6 8 12 / 0.22) 78%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+/* Shown for the pointer and for the keyboard. Not for :focus-within: a clicked
+   link keeps its focus, and the shade would stay after the pointer has left. */
+.chapter-nav:hover::before,
+.chapter-nav:has(:focus-visible)::before {
+  opacity: 1;
+}
+
+/* Only the marks open the navigation, not the empty place of its labels. */
+.chapter-nav,
+.chapter-nav__item {
+  pointer-events: none;
+}
+
+.chapter-nav__mark,
+.chapter-nav:hover ol,
+.chapter-nav:hover .chapter-nav__item {
+  pointer-events: auto;
+}
+
+.chapter-nav ol {
+  position: relative;
+  display: grid;
+  gap: 0.95rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-nav ol::before,
+.chapter-nav ol::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  top: -2.5rem;
+  bottom: -2.5rem;
+  width: 1px;
+  translate: 50% 0;
+}
+
+.chapter-nav ol::before {
+  background: linear-gradient(180deg, transparent, var(--lum-faint) 18%, var(--lum-faint) 82%, transparent);
+}
+
+.chapter-nav ol::after {
+  background: linear-gradient(180deg, transparent, var(--lum));
+  scale: 1 var(--progress, 0);
+  transform-origin: top center;
+}
+
+.chapter-nav__item {
+  display: grid;
+  grid-template-columns: auto 1.5rem;
+  align-items: center;
+  gap: 0.9rem;
+  text-decoration: none;
+}
+
+.chapter-nav__label {
+  display: inline-flex;
+  justify-self: end;
+  align-items: baseline;
+  gap: 0.6em;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(var(--fs-micro) * var(--label-scale));
+  letter-spacing: var(--tracking-label);
+  text-transform: var(--label-case);
+  white-space: nowrap;
+  color: var(--text-200);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.9);
+  opacity: 0;
+  translate: 0.5rem 0;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    translate var(--dur) var(--ease-out),
+    color var(--dur-fast) ease;
+  transition-delay: calc(var(--i, 0) * 25ms);
+}
+
+.chapter-nav__label b {
+  font-weight: inherit;
+  font-size: 0.9em;
+  color: var(--accent-400);
+}
+
+.chapter-nav__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 1.5rem;
+}
+
+/* Closes the gaps between the marks for the pointer. */
+.chapter-nav__mark::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.75rem;
+}
+
+.chapter-nav__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  color: var(--text-400);
+  transition:
+    width var(--dur) var(--ease-out),
+    height var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out),
+    filter var(--dur) var(--ease-out);
+}
+
+.chapter-nav__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  border: 1px solid var(--lum-line);
+  box-shadow: 0 0 10px -2px var(--halo), inset 0 0 6px -2px var(--halo);
+  translate: -50% -50%;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    scale var(--dur) var(--ease-out);
+}
+
+.chapter-nav:hover .chapter-nav__label,
+.chapter-nav:has(:focus-visible) .chapter-nav__label {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.chapter-nav__item:hover .chapter-nav__label {
+  color: var(--text-strong);
+}
+
+.chapter-nav__item:hover .chapter-nav__dot {
+  color: var(--lum);
+}
+
+/* Labels show only while the navigation is pointed at; the current
+   chapter is marked by its dot. */
+.chapter-nav__item.is-active .chapter-nav__label {
+  color: var(--text-strong);
+}
+
+.chapter-nav__item.is-active .chapter-nav__dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--lum);
+  filter: drop-shadow(0 0 3px var(--halo)) drop-shadow(0 0 8px var(--halo));
+}
+
+.chapter-nav__item.is-active .chapter-nav__ring {
+  opacity: 1;
+  scale: 1;
+}
+
+.chapter-nav__item:focus-visible {
+  outline: none;
+}
+
+/* ── Pager: arrows and counter ───────────────────────────────────────── */
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.pager__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text-muted);
+}
+
+.pager__count b {
+  font-weight: inherit;
+  color: var(--text-strong);
+}
+
+.pager__count i {
+  width: 1.1rem;
+  height: 1px;
+  background: var(--lum-line);
+  rotate: -60deg;
+}
+
+/* ── Surfaces: media card, panel ─────────────────────────────────────── *
+ * Cards: a hairline outer contour and an inner one with concave corners;
+ * a calligraphic bracket in each corner echoes them (--frame-corner). Lines are drawn over the image with
+ * a faint dark edge so they still read on bright art.                     */
+
+.media-frame {
+  --frame-size: 0.75rem;
+  --frame-gap: 5px;
+  --frame-round: 5px;
+  --frame-corner: 4.5rem;
+  position: relative;
+}
+
+.media-frame__inner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: var(--frame-clip);
+  background: var(--base-800);
+}
+
+.media-frame__inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, color-mix(in oklab, var(--base-950) 80%, transparent), transparent 48%);
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-frame .frame {
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.55));
+}
+
+.media-frame .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.media-frame .frame__inner {
+  stroke: color-mix(in oklab, var(--lum) 42%, transparent);
+}
+
+/* Caption on the image: a label over a title, bottom left. */
+.media-frame__caption {
+  position: absolute;
+  left: 1.75rem;
+  right: 1.75rem;
+  bottom: 1.4rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.media-frame__caption .label {
+  color: var(--text-100);
+}
+
+.media-frame__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.05;
+  color: var(--text-strong);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.6);
+}
+
+.panel {
+  --frame-size: 0.875rem;
+  --frame-gap: 5px;
+  --frame-round: 6px;
+  --frame-corner: 3rem;
+  position: relative;
+  isolation: isolate;
+  padding: 2rem 2.25rem;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lum) 8%, transparent), transparent 30%),
+    radial-gradient(80% 60% at 50% 110%, color-mix(in oklab, var(--accent-500) 20%, transparent), transparent),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--base-600) 55%, transparent),
+      color-mix(in oklab, var(--base-850) 84%, transparent)
+    );
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.panel .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.panel .frame__inner {
+  stroke: var(--lum-faint);
+}
+
+/* ── Form: field and platform seals ──────────────────────────────────── */
+
+.field {
+  display: grid;
+  gap: 0.6rem;
+}
+
+/* One family with the platform seals under it: the same dark plaque, its
+   corners cut like the inner contour of the card they stand in. Pointed at it brightens; in use or filled in it lights up as a
+   chosen seal does, with a line of light along its lower edge. */
+.field__control {
+  --frame-size: 0.5rem;
+  --frame-gap: 0px;
+  position: relative;
+  isolation: isolate;
+  display: block;
+}
+
+.field__control::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    radial-gradient(56% 80% at 50% 116%, color-mix(in oklab, var(--accent-400) 34%, transparent), transparent) no-repeat 0 100% / 100% 0,
+    linear-gradient(180deg, var(--base-950), color-mix(in oklab, var(--base-800) 85%, transparent));
+  transition: background-size var(--dur) var(--ease-out);
+}
+
+.field__control::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-200) 30%, #fff 50%, var(--accent-200) 70%, transparent);
+  filter: drop-shadow(0 0 5px var(--accent-300));
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.3 1;
+  transition:
+    opacity var(--dur-fast) ease,
+    scale var(--dur) var(--ease-out);
+}
+
+.field__control .frame__outer {
+  stroke: color-mix(in oklab, var(--lum) 30%, transparent);
+  transition: stroke var(--dur-fast) ease;
+}
+
+.field input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  background: none;
+  border: 0;
+  outline: none;
+  font-family: var(--font-text);
+  font-size: calc(1.125rem * var(--text-scale));
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+  caret-color: var(--accent-200);
+}
+
+.field input::placeholder {
+  color: var(--text-600);
+  font-style: italic;
+}
+
+/* Filled in from the browser's suggestions: the browser insists on a pale
+   ground and dark type of its own. The ground is held back by a transition
+   that never gets going, and clipped to the letters in case it does. */
+.field input:-webkit-autofill {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: var(--text-strong);
+  transition: background-color 0s 100000s;
+}
+
+.field input:autofill {
+  filter: none;
+}
+
+.field__control:hover .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.field__control:is(:focus-within, :has(input:not(:placeholder-shown)))::before {
+  background-size: 100% 100%, auto;
+}
+
+.field__control:is(:focus-within, :has(input:not(:placeholder-shown))) .frame__outer {
+  stroke: color-mix(in oklab, var(--accent-300) 75%, transparent);
+}
+
+/* The line of light is for the field in use: it says where the typing goes. */
+.field__control:focus-within::after {
+  opacity: 1;
+  scale: 1 1;
+}
+
+.field__error {
+  font-size: var(--fs-small);
+  font-style: italic;
+  color: var(--sun-300);
+}
+
+.field.is-invalid .field__control:is(*, :hover, :focus-within) .frame__outer {
+  stroke: var(--sun-400);
+}
+
+.seals {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A legend sits outside the fieldset's layout, so it carries its own space. */
+.seals legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+
+.seals__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* A choice, not a button: the same dark box as the field over it. The chosen
+   one stays dark and lights up: a gold contour and name, and a line of light
+   along its lower edge. */
+.seal {
+  --frame-size: 0.5rem;
+  --frame-gap: 0px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.0625rem 1.5rem 0;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(0.6875rem * var(--label-scale));
+  letter-spacing: 0.14em;
+  text-transform: var(--label-case);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease;
+}
+
+.seal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--frame-clip);
+  background:
+    radial-gradient(62% 90% at 50% 112%, color-mix(in oklab, var(--accent-400) 46%, transparent), transparent) no-repeat 0 100% / 100% 0,
+    linear-gradient(180deg, var(--base-950), color-mix(in oklab, var(--base-800) 85%, transparent));
+  transition: background-size var(--dur) var(--ease-out);
+}
+
+/* The line of light on the lower edge. */
+.seal::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-200) 30%, #fff 50%, var(--accent-200) 70%, transparent);
+  filter: drop-shadow(0 0 5px var(--accent-300));
+  opacity: 0;
+  scale: 0.3 1;
+  transition:
+    opacity var(--dur-fast) ease,
+    scale var(--dur) var(--ease-out);
+}
+
+.seal .frame__outer {
+  stroke: color-mix(in oklab, var(--lum) 30%, transparent);
+}
+
+.seal:hover {
+  color: var(--text-strong);
+}
+
+.seal:hover .frame__outer {
+  stroke: var(--lum-line);
+}
+
+.seal:has(input:checked) {
+  color: var(--accent-100);
+}
+
+.seal:has(input:checked)::before {
+  background-size: 100% 100%, auto;
+}
+
+.seal:has(input:checked)::after {
+  opacity: 1;
+  scale: 1 1;
+}
+
+.seal:has(input:checked) .frame__outer {
+  stroke: color-mix(in oklab, var(--accent-300) 75%, transparent);
+}
+
+.seal:has(input:focus-visible) {
+  outline: 1px solid var(--lum-line);
+  outline-offset: 4px;
+}
+
+/* ── Platforms row and scroll hint ───────────────────────────────────── */
+
+.platforms {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-label);
+  font-weight: var(--fw-label);
+  font-size: calc(var(--fs-micro) * var(--label-scale));
+  letter-spacing: var(--tracking-label);
+  text-transform: var(--label-case);
+  color: var(--text-faint);
+}
+
+.scroll-hint {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.scroll-hint__track {
+  position: relative;
+  width: 1px;
+  height: 3rem;
+  background: linear-gradient(180deg, var(--lum-faint), transparent);
+  overflow: visible;
+}
+
+.scroll-hint__track::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%);
+  background: radial-gradient(circle, #fff 0 18%, var(--lum) 40%, var(--accent-200));
+  translate: -50% -50%;
+  animation: scroll-hint 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes scroll-hint {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* ── Cursor ──────────────────────────────────────────────────────────── */
+
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+html.has-cursor input:not([type='checkbox']):not([type='radio']),
+html.has-cursor textarea {
+  cursor: text !important;
+}
+
+/* The spark sits exactly on the pointer; the frame follows with a lag. */
+.cursor,
+.cursor-frame {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-cursor);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cursor.is-visible,
+.cursor-frame.is-visible {
+  opacity: 1;
+}
+
+.cursor.is-text,
+.cursor-frame.is-text {
+  opacity: 0;
+}
+
+.cursor svg {
+  position: absolute;
+  max-width: none;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  /* Glow for the dark scene; the dark rim keeps it legible on light type. */
+  filter: drop-shadow(0 0 6px var(--halo)) drop-shadow(0 0 14px color-mix(in oklab, var(--accent-400) 45%, transparent));
+  transition: scale 0.35s var(--ease-out);
+}
+
+.cursor__spark-rim {
+  fill: color-mix(in oklab, var(--base-950) 85%, transparent);
+}
+
+.cursor__spark-body {
+  fill: url(#cursor-spark-fill);
+}
+
+.cursor.is-link svg {
+  scale: 0.72;
+}
+
+.cursor-frame {
+  z-index: calc(var(--z-cursor) - 1);
+}
+
+.cursor-frame__shape {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 0 6px var(--halo));
+  transition:
+    scale 0.45s var(--ease-out),
+    rotate 0.6s var(--ease-out),
+    opacity 0.3s ease;
+  scale: 0.82;
+  opacity: 0.75;
+}
+
+.cursor-frame svg {
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cursor-frame__shape path {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cursor-frame__shape .cursor__frame-outer {
+  stroke: var(--lum-line);
+  stroke-width: 1.2;
+}
+
+.cursor-frame__shape .cursor__frame-inner {
+  stroke: var(--lum-faint);
+  stroke-width: 1;
+}
+
+/* Over something to press: the frame opens and turns to a square stance. */
+.cursor-frame.is-link .cursor-frame__shape {
+  scale: 1.18;
+  rotate: 45deg;
+  opacity: 1;
+}
+
+.cursor-frame.is-link .cursor__frame-outer {
+  stroke: var(--lum);
+}
+
+.cursor-frame.is-down .cursor-frame__shape {
+  scale: 0.66;
+}
+
+/* Motes of light left behind on quick moves. */
+/* Over a strip to drag: the lozenge opens, an arrow on each side; on press
+   the arrows move apart. */
+.cursor-frame.is-drag .cursor-frame__shape {
+  scale: 1.1;
+  opacity: 1;
+}
+
+.cursor-frame.is-drag .cursor__frame-outer {
+  stroke: var(--lum);
+}
+
+.cursor-frame .cursor-frame__arrow {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.9)) drop-shadow(0 0 5px rgb(0 0 0 / 0.6));
+  transition:
+    opacity 0.25s ease,
+    translate 0.45s var(--ease-out);
+}
+
+.cursor-frame__arrow--r {
+  scale: -1 1;
+}
+
+.cursor-frame.is-drag .cursor-frame__arrow {
+  opacity: 1;
+}
+
+.cursor-frame.is-drag .cursor-frame__arrow--l {
+  translate: -36px 0;
+}
+
+.cursor-frame.is-drag .cursor-frame__arrow--r {
+  translate: 36px 0;
+}
+
+.cursor-frame.is-drag.is-down .cursor-frame__arrow--l {
+  translate: -46px 0;
+}
+
+.cursor-frame.is-drag.is-down .cursor-frame__arrow--r {
+  translate: 46px 0;
+}
+
+.cursor-mote {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: calc(var(--z-cursor) - 1);
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--lum) 45%, transparent 72%);
+  box-shadow: 0 0 8px 1px var(--halo);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cursor-mote.is-live {
+  animation: cursor-mote 0.9s var(--ease-out) forwards;
+}
+
+@keyframes cursor-mote {
+  from {
+    opacity: 0.9;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint__track::after,
+  .sound-toggle[aria-pressed='true'] .sound-bar,
+  .btn-reveal__ripple {
+    animation: none;
+  }
+}

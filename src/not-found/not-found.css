@@ -1,0 +1,177 @@
+/* The 404 page (404.html). One screen in the violet light of the Hollow. */
+
+.lost {
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 var(--gutter) clamp(1.5rem, 5svh, 3.5rem);
+  isolation: isolate;
+  overflow: clip;
+}
+
+.lost__art,
+.lost__shade,
+.lost__motes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.lost__art picture,
+.lost__art img,
+.lost__art .placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The middle and the foot go dark for the text, the ruins stay in the light. */
+.lost__shade {
+  background:
+    radial-gradient(46% 62% at 50% 54%, color-mix(in oklab, var(--bg) 78%, transparent), transparent),
+    linear-gradient(0deg, var(--bg), transparent 34%),
+    linear-gradient(180deg, color-mix(in oklab, var(--bg) 70%, transparent), transparent 20%);
+}
+
+.lost__motes i {
+  position: absolute;
+  bottom: -2vh;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--void-100);
+  box-shadow: 0 0 calc(var(--s) * 2.5) var(--void-300);
+  opacity: 0;
+  animation: lost-rise linear infinite;
+}
+
+@keyframes lost-rise {
+  12% {
+    opacity: var(--o);
+  }
+  60% {
+    opacity: calc(var(--o) * 0.7);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), -88vh);
+  }
+}
+
+.lost__logo {
+  justify-self: center;
+  align-self: center;
+  margin-block: 1.5rem;
+}
+
+.lost__copy {
+  display: grid;
+  justify-items: center;
+  align-self: center;
+  text-align: center;
+}
+
+.lost__label {
+  color: var(--accent-200);
+}
+
+/* Letters and sigil as in the wordmark (hero.css). */
+.lost__code {
+  display: flex;
+  align-items: center;
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(8rem, min(17vw, 34svh), 20rem);
+  line-height: 1;
+  color: var(--text-50);
+  filter: drop-shadow(0 0 0.14em var(--glow-soft));
+}
+
+.lost__code > span:not(.lost__zero) {
+  background-image: linear-gradient(180deg, var(--text-50) 22%, var(--metal-100) 56%, var(--metal-400) 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.lost__zero {
+  width: 1em;
+  height: 1em;
+  margin-inline: -0.07em;
+}
+
+.lost__zero .sigil-oath {
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+
+.lost__title {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h2);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+  color: var(--text-strong);
+}
+
+.lost__text {
+  margin-top: 0.75rem;
+  max-width: 34rem;
+  text-wrap: balance;
+}
+
+.lost__home {
+  margin-top: clamp(1.5rem, 3.5svh, 2.25rem);
+}
+
+.lost__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 2.25rem;
+  margin-top: clamp(1.25rem, 3.5svh, 2.5rem);
+}
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  /* A tall screen shows a slice of the art: the arch on the left, with the
+     text over the dark of the middle and foot. */
+  .lost__art img {
+    object-position: 13% 50%;
+  }
+
+  .lost__shade {
+    background:
+      radial-gradient(90% 34% at 50% 50%, color-mix(in oklab, var(--bg) 80%, transparent) 30%, transparent),
+      linear-gradient(0deg, var(--bg) 8%, transparent 60%),
+      linear-gradient(180deg, color-mix(in oklab, var(--bg) 60%, transparent), transparent 22%);
+  }
+
+  .lost__code {
+    font-size: min(38vw, 17rem);
+  }
+
+  .lost__links {
+    gap: 0.25rem 1.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .lost__links .nav-link {
+    padding-block: 0.7rem;
+  }
+}
+
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .lost__logo {
+    margin-block: 1rem 0;
+  }
+
+  .lost__code {
+    font-size: 30svh;
+  }
+}

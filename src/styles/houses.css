@@ -1,0 +1,603 @@
+/*
+ * Chapter VI, The Houses (src/sections/houses.ts).
+ *
+ * The hall (lead, card, four banners) on one screen, then the siege (a wide
+ * picture, its copy, three numbers). --house is the colour of the chosen
+ * House, the accent of the chapter.
+ */
+
+@property --house {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f2c46e;
+}
+
+.houses {
+  --house: #f2c46e;
+  position: relative;
+  margin-top: var(--chapter-gap);
+  transition: --house 1s var(--ease-out);
+}
+
+/* ── The hall ───────────────────────────────────────────────────────── */
+
+.houses__hall {
+  /* Width of a banner; banners are twice as tall. */
+  --bw: min(11.5vw, 28vh);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) 1fr;
+  grid-template-rows: auto 1fr auto;
+  column-gap: 5vw;
+  min-height: 100vh;
+  padding: calc(var(--header-h) + 3rem) var(--edge-r) 4rem var(--edge-l);
+}
+
+/* The light of the chosen House, behind the banners. */
+.houses__hall::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: var(--z-art);
+  background: radial-gradient(50% 55% at 55% 45%, color-mix(in oklab, var(--house) 16%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.houses__lead {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.houses__label {
+  color: var(--text-200);
+}
+
+.houses__label .oline {
+  --oline-w: 3.5rem;
+}
+
+.houses__title {
+  margin-top: 1.4rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h1);
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+  color: var(--text-strong);
+  text-shadow: 0 0 28px color-mix(in oklab, var(--house) 25%, transparent);
+}
+
+.houses__intro {
+  margin-top: 1.4rem;
+  color: var(--text-300);
+  text-wrap: pretty;
+}
+
+/* ── The card of the chosen House ───────────────────────────────────── */
+
+.houses__card {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  column-gap: 1.5rem;
+  align-items: start;
+  margin-top: 4.5rem;
+  padding-top: 2rem;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--house) 70%, white 10%), color-mix(in oklab, var(--house) 15%, transparent) 70%, transparent) top / 100% 1px no-repeat;
+}
+
+.house-card__crest {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.house-card__crest picture,
+.house-card__crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.house-card__crest img {
+  object-fit: contain;
+  filter: drop-shadow(0 4px 14px rgb(0 0 0 / 0.6)) drop-shadow(0 0 18px color-mix(in oklab, var(--house) 35%, transparent));
+}
+
+.house-card__name {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+  color: var(--text-strong);
+}
+
+.house-card__motto {
+  margin-top: 0.2rem;
+  font-style: italic;
+  font-size: var(--fs-lead);
+  color: color-mix(in oklab, var(--house) 65%, white 35%);
+}
+
+.house-card__text {
+  margin-top: 0.8rem;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--text-300);
+  text-wrap: pretty;
+}
+
+.house-card__region {
+  margin-top: 1.6rem;
+  color: var(--text-200);
+}
+
+.house-card__region i.sep {
+  margin-left: 0;
+}
+
+/* ── The banners ────────────────────────────────────────────────────── */
+
+/* The banners, and the hint right under them. */
+.houses__stage {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.75rem;
+}
+
+.houses__banners {
+  display: flex;
+  gap: calc(var(--bw) * 0.32);
+  padding-top: 2rem;
+}
+
+.banner {
+  position: relative;
+  display: block;
+  width: var(--bw);
+  height: calc(var(--bw) * 2);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The rod: a line of light a little wider than the cloth, a spark at each end. */
+.banner__rod {
+  position: absolute;
+  left: -0.9rem;
+  right: -0.9rem;
+  top: -0.35rem;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, var(--lum-line) 12%, var(--lum) 50%, var(--lum-line) 88%, transparent);
+  box-shadow: 0 0 8px var(--halo);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+
+.banner__rod::before,
+.banner__rod::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: -0.35rem;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  background: #fff;
+}
+
+.banner__rod::before {
+  left: 0.15rem;
+}
+
+.banner__rod::after {
+  right: 0.15rem;
+}
+
+.banner.is-active .banner__rod {
+  box-shadow:
+    0 0 10px color-mix(in oklab, var(--house) 80%, transparent),
+    0 0 3px #fff;
+}
+
+.banner__cloth {
+  position: absolute;
+  inset: 0;
+  transition:
+    filter var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+}
+
+.banner__cloth canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Without WebGL the canvases themselves hang here; the others dim. */
+.houses__hall:not(.is-gl) .banner:not(.is-active) .banner__cloth {
+  filter: brightness(0.6);
+}
+
+.houses__hall.is-gl .banner__cloth canvas {
+  visibility: hidden;
+}
+
+.banner:focus-visible {
+  outline: none;
+}
+
+.banner:focus-visible .banner__rod {
+  box-shadow:
+    0 0 14px var(--house),
+    0 0 4px #fff;
+}
+
+.houses__hint {
+  color: var(--text-300);
+}
+
+/* ── The siege ──────────────────────────────────────────────────────── *
+ * The picture in a card on the left (no wider than it is, so it stays
+ * sharp); on the right the title, the text and the figures as a ledger:
+ * the number, then what it counts, one row each, parted by lines of light. */
+
+.siege {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  column-gap: 5vw;
+  align-items: center;
+  margin-top: 20vh;
+  padding: 0 var(--edge-r) 6rem var(--edge-l);
+}
+
+.siege__art {
+  position: relative;
+  z-index: var(--z-art);
+}
+
+.siege__frame {
+  --frame-corner: 3.5rem;
+  width: 100%;
+  max-width: 1536px;
+  aspect-ratio: 3 / 2;
+}
+
+/* Taller than the frame, so it can drift with the scroll. */
+.siege__img {
+  position: absolute;
+  inset: -6% 0;
+  will-change: transform;
+}
+
+.siege__img picture,
+.siege__img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.siege__img img {
+  object-fit: cover;
+}
+
+.siege__body {
+  max-width: 34rem;
+}
+
+.siege__title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  color: var(--text-strong);
+}
+
+.siege__text {
+  margin-top: 1rem;
+  color: var(--text-300);
+  text-wrap: pretty;
+}
+
+/* The ledger: numbers in one column, what they count in the next. */
+.siege__figures {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 2rem;
+  margin: 3rem 0 0;
+}
+
+.siege__figure {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  margin: 0;
+  padding: 1.15rem 0 1.15rem 1.5rem;
+}
+
+/* A line of light over each row, fading to the right, with a spark where it starts. */
+.siege__figure::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--lum-line), color-mix(in oklab, var(--lum) 12%, transparent) 70%, transparent);
+  transform-origin: 0 50%;
+}
+
+.siege__figure::after {
+  content: '';
+  position: absolute;
+  left: -0.3rem;
+  top: -0.3rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  background: #fff;
+  filter: drop-shadow(0 0 3px var(--halo));
+}
+
+.siege__figure:last-child {
+  padding-bottom: 0;
+}
+
+.siege__num {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(2.25rem, 2.7vw, 3rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pewter numerals: white at the top, cooler below, a soft light around. */
+.siege__num b {
+  font-weight: inherit;
+  background: linear-gradient(180deg, #fff 35%, #aab2c6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgb(190 200 255 / 0.2));
+}
+
+/* "vs": a small label between the two hundreds. */
+.siege__num i {
+  font-family: var(--font-label);
+  font-style: normal;
+  font-size: calc(var(--fs-micro) * var(--label-scale));
+  letter-spacing: var(--tracking-label);
+  text-transform: var(--label-case);
+  color: var(--text-300);
+}
+
+/* The one throne, in the light of the sun. */
+.siege__figure--throne .siege__num b {
+  background-image: linear-gradient(180deg, #fff 30%, #f0cf96);
+  filter: drop-shadow(0 0 14px rgb(255 190 100 / 0.4));
+}
+
+.siege__caption {
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: 1.3;
+  color: var(--text-200);
+}
+
+.siege__caption::first-letter {
+  text-transform: uppercase;
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────── *
+ * One column: the lead, the banners, the card of the chosen House under
+ * them; then the siege with its picture on top.                         */
+
+.houses__hint span + span {
+  display: none;
+}
+
+/* No pointer to hover with. */
+@media (hover: none) {
+  .houses__hint span {
+    display: none;
+  }
+
+  .houses__hint span + span {
+    display: inline;
+  }
+}
+
+/* A tablet on its side: a narrow column. The crest and the name on one line,
+   the words under both, over the whole width. */
+@media (min-width: 1024px) and (max-width: 1279.98px) and (orientation: landscape) {
+  .houses__card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    margin-top: 3.5rem;
+  }
+
+  .house-card__body {
+    display: contents;
+  }
+
+  .house-card__crest {
+    grid-row: 1 / 3;
+  }
+
+  .house-card__name {
+    align-self: end;
+  }
+
+  .house-card__motto {
+    align-self: start;
+  }
+
+  .house-card__text,
+  .house-card__region {
+    grid-column: 1 / -1;
+  }
+
+  .house-card__text {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .houses__hall {
+    --bw: min(17vw, 11rem);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: 0;
+  }
+
+  .houses__hall::before {
+    inset: 0;
+  }
+
+  .houses__lead {
+    max-width: 38rem;
+  }
+
+  .houses__title,
+  .houses__intro {
+    margin-top: 1rem;
+  }
+
+  .houses__stage {
+    align-self: stretch;
+    margin-top: 1.5rem;
+    gap: 2rem;
+  }
+
+  .houses__card {
+    grid-template-columns: 6rem 1fr;
+    align-self: stretch;
+    margin-top: 2.5rem;
+  }
+
+  .house-card__crest {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .siege {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2.5rem;
+    margin-top: max(7rem, 17vh);
+    padding-bottom: 1rem;
+  }
+
+  .siege__body {
+    max-width: 38rem;
+  }
+
+  .siege__figures {
+    margin-top: 2rem;
+  }
+}
+
+/* Four banners do not fit a phone at a size worth seeing: they hang in a
+   strip from the edge of the text to past the edge of the screen. The choice
+   goes along as it is swiped, from the first at its start to the last at its
+   end (houses.ts). Banners and card together are lower than the screen. */
+@media (max-width: 640px) {
+  .houses__hall {
+    /* Two in full and the edge of the third, so it is clear that there are more. */
+    --bw: min(33vw, 19svh);
+    --gap: calc(var(--bw) * 0.28);
+  }
+
+  .houses__stage {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  .houses__banners {
+    position: relative;
+    align-self: stretch;
+    gap: var(--gap);
+    padding: 1.5rem var(--gutter) 1rem;
+    overflow-x: auto;
+    /* A swipe sideways is ours (houses.ts), up and down the page's. */
+    touch-action: pan-y;
+    scrollbar-width: none;
+  }
+
+  .houses__banners::-webkit-scrollbar {
+    display: none;
+  }
+
+  .banner {
+    flex: none;
+  }
+
+  .houses__hint {
+    display: none;
+  }
+
+  /* The banner right above carries the crest. */
+  .houses__card {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+    padding-top: 1.1rem;
+  }
+
+  .house-card__crest {
+    display: none;
+  }
+
+  /* Room for the longest House, so the page under it does not move. */
+  .house-card__text {
+    min-height: calc(1.5em * 3);
+    margin-top: 0.6rem;
+    line-height: 1.5;
+  }
+
+  .house-card__region {
+    margin-top: 0.8rem;
+  }
+
+  .siege__frame {
+    --frame-corner: 2rem;
+  }
+
+  .siege__figures {
+    column-gap: 1.25rem;
+  }
+
+  .siege__figure {
+    padding-left: 1rem;
+  }
+}
+
+/* A phone on its side: the banners stay in sight while the card of
+   the chosen House, further down, is read. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .houses__hall {
+    padding-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .houses__stage {
+    position: sticky;
+    top: calc(var(--header-h) + 2.5rem);
+    align-self: start;
+    gap: 1.25rem;
+  }
+
+  .houses__card {
+    margin-top: 2rem;
+  }
+}

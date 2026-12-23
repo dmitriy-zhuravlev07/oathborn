@@ -1,0 +1,100 @@
+/* The notice (src/ui/notice.ts): one small window over the dimmed page, in the
+   same card as the form of the Oath, with the sigil on its upper edge. */
+
+.notice {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-chrome) + 10);
+  display: grid;
+  place-items: center;
+  padding: 4rem var(--gutter);
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice__backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 65% at 50% 50%, rgb(5 7 11 / 0.86), rgb(4 5 9 / 0.93));
+}
+
+.notice__card {
+  --frame-corner: 3.5rem;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 35rem);
+  padding: 4.25rem 3.5rem 3rem;
+  text-align: center;
+}
+
+/* Nearly solid: the text reads over any art, and nothing under it is blurred. */
+.notice__card::before {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--lum) 7%, transparent), transparent 30%),
+    radial-gradient(80% 60% at 50% 110%, color-mix(in oklab, var(--accent-500) 20%, transparent), transparent),
+    linear-gradient(180deg, var(--base-800), var(--base-900));
+  backdrop-filter: none;
+}
+
+.notice__sigil {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 0;
+  width: 5rem;
+  height: 5rem;
+  margin: -2.5rem 0 0 -2.5rem;
+  color: var(--text-50);
+  filter: drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 18px var(--glow-soft));
+}
+
+.notice__sigil::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--base-900) 70%, transparent);
+}
+
+.notice__label {
+  color: var(--accent-200);
+}
+
+.notice__title {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(1.75rem, 2vw, 2.25rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  color: var(--text-strong);
+}
+
+.notice__text {
+  margin-top: 1.1rem;
+  text-wrap: pretty;
+  color: var(--text-200);
+}
+
+.notice__mail {
+  overflow-wrap: anywhere;
+  color: var(--accent-100);
+}
+
+.notice__close {
+  margin-top: 2.25rem;
+}
+
+@media (max-width: 640px) {
+  .notice__card {
+    --frame-corner: 2.25rem;
+    padding: 3.75rem 1.5rem 2.25rem;
+  }
+
+  .notice__close {
+    margin-top: 1.75rem;
+  }
+}

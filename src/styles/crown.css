@@ -1,0 +1,553 @@
+/*
+ * Chapter I, The Sundered Crown (src/sections/crown.ts).
+ *
+ * The section is four screens tall; its backdrop and stage are both sticky,
+ * so the scene holds still while the beats play. The backdrop is drawn behind
+ * the WebGL stage (--z-art), the stage in front of it. The section itself has
+ * no background, transform, opacity or filter (depth model, base.css).
+ *
+ * The emblem (the Veil ring with the Crown inside) sits in the upper part of
+ * the screen; the chapter label and the beat text are centred beneath it.
+ * Something moves on every step of the scroll: the ring turns, and an arc of
+ * light (gold while the Crown holds, violet as the Veil weakens) runs round
+ * it as the beat plays.
+ */
+
+.crown {
+  --emblem: min(56vh, 42vw);
+  --emblem-y: 37%;
+  position: relative;
+  height: 400vh;
+}
+
+.crown__backdrop,
+.crown__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+}
+
+/* The mask: nothing to see while the scene holds (the page is the same colour
+   there), and no edge under it when it leaves over the next ground. While it
+   comes up over the hero its top is soft too (--rise goes from 1 to 0 on the
+   way in, crown.ts), or its shade would end on the hero in a straight line. */
+.crown__backdrop {
+  --rise: 1;
+  mask:
+    linear-gradient(0deg, transparent, #000 34%),
+    linear-gradient(180deg, rgb(0 0 0 / calc(1 - var(--rise) * 4)), #000 calc(var(--rise) * 36%));
+  mask-composite: intersect;
+  z-index: var(--z-art);
+  pointer-events: none;
+}
+
+.crown__stage {
+  margin-top: -100vh;
+}
+
+/* ── Backdrop ───────────────────────────────────────────────────────── */
+
+/* Sunlight behind the Crown; it swells as the Crown cracks, then dies. */
+.crown__sun {
+  position: absolute;
+  left: 50%;
+  top: var(--emblem-y);
+  width: calc(var(--emblem) * 2.4);
+  aspect-ratio: 1;
+  margin: calc(var(--emblem) * -1.2) 0 0 calc(var(--emblem) * -1.2);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--sun-300) 30%, transparent),
+    color-mix(in oklab, var(--sun-500) 16%, transparent) 34%,
+    color-mix(in oklab, var(--sun-700) 8%, transparent) 62%,
+    transparent
+  );
+  opacity: 0.85;
+}
+
+/* The Hollow, seen through the cracks; a faint wash of it over everything. */
+.crown__rift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.crown__rift .rift__haze {
+  opacity: 0.16;
+}
+
+.crown__rift .rift__art {
+  opacity: 0.9;
+}
+
+.rift path {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The Hollow behind the ring, once the Crown is gone: a slow violet whirl
+   round a dark eye. Shown by the timeline on the third beat. */
+.crown__hollow {
+  position: absolute;
+  left: 50%;
+  top: var(--emblem-y);
+  width: calc(var(--emblem) * 0.86);
+  aspect-ratio: 1;
+  margin: calc(var(--emblem) * -0.43) 0 0 calc(var(--emblem) * -0.43);
+  border-radius: 50%;
+  opacity: 0;
+  mask: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+.crown__hollow::before,
+.crown__hollow::after,
+.crown__hollow i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* Two layers of violet smoke turning against each other. */
+.crown__hollow::before {
+  background: conic-gradient(
+    from 20deg,
+    color-mix(in oklab, var(--void-400) 70%, transparent),
+    transparent 14%,
+    color-mix(in oklab, var(--void-600) 80%, transparent) 30%,
+    color-mix(in oklab, var(--void-300) 45%, transparent) 44%,
+    transparent 58%,
+    color-mix(in oklab, var(--void-500) 75%, transparent) 72%,
+    transparent 86%,
+    color-mix(in oklab, var(--void-400) 70%, transparent)
+  );
+  filter: blur(22px);
+  animation: hollow-turn 38s linear infinite;
+}
+
+.crown__hollow i {
+  inset: 14%;
+  background: conic-gradient(
+    from 200deg,
+    transparent,
+    color-mix(in oklab, var(--void-200) 40%, transparent) 12%,
+    transparent 26%,
+    color-mix(in oklab, var(--void-300) 50%, transparent) 52%,
+    transparent 66%,
+    color-mix(in oklab, var(--void-100) 30%, transparent) 84%,
+    transparent
+  );
+  filter: blur(14px);
+  mix-blend-mode: plus-lighter;
+  animation: hollow-turn 24s linear infinite reverse;
+}
+
+/* The eye: near-black, with a thin hot rim where the light falls in. */
+.crown__hollow::after {
+  inset: 37%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--base-950) 88%, transparent) 40%,
+    color-mix(in oklab, var(--base-950) 60%, transparent) 66%,
+    color-mix(in oklab, var(--void-200) 55%, transparent) 84%,
+    transparent
+  );
+  filter: blur(3px);
+  box-shadow: 0 0 28px 2px color-mix(in oklab, var(--void-400) 40%, transparent);
+  animation: hollow-breathe 6s ease-in-out infinite alternate;
+}
+
+@keyframes hollow-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes hollow-breathe {
+  to {
+    scale: 1.07;
+  }
+}
+
+/* Edges of the backdrop sink into the page colour. */
+.crown__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(75% 70% at 50% 42%, transparent 40%, color-mix(in oklab, var(--bg) 85%, transparent) 100%),
+    linear-gradient(0deg, var(--bg), transparent 30%);
+}
+
+/* ── Stage ──────────────────────────────────────────────────────────── */
+
+
+.crown__emblem {
+  position: absolute;
+  left: 50%;
+  top: var(--emblem-y);
+  width: var(--emblem);
+  height: var(--emblem);
+  margin: calc(var(--emblem) / -2) 0 0 calc(var(--emblem) / -2);
+}
+
+/* The Veil: a ring of runes between two hairlines. It turns with the scroll
+   (the timeline rotates the whole svg). */
+.crown__veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--lum);
+  filter: drop-shadow(0 0 4px var(--halo));
+}
+
+.veil__line {
+  fill: none;
+  stroke: var(--lum-line);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.veil__line--soft {
+  stroke: var(--lum-faint);
+}
+
+.veil__track {
+  fill: none;
+}
+
+.veil__runes {
+  font-family: var(--font-rune);
+  font-size: 19px;
+  letter-spacing: 2.4px;
+  fill: color-mix(in oklab, var(--lum) 46%, transparent);
+  animation: veil-runes 9s ease-in-out infinite alternate;
+}
+
+.veil__seg:nth-child(2n) .veil__runes {
+  animation-delay: -4s;
+}
+
+.veil__seg:nth-child(3n) .veil__runes {
+  animation-delay: -7s;
+}
+
+@keyframes veil-runes {
+  from {
+    fill-opacity: 0.55;
+  }
+  to {
+    fill-opacity: 1;
+  }
+}
+
+.veil__spark {
+  fill: var(--lum);
+}
+
+/* Light running around the ring while the Crown holds it. */
+/* The arc of the beat: it runs round the ring as the beat plays. */
+.veil__charge {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.veil__charge--sun {
+  stroke: var(--sun-100);
+  filter: drop-shadow(0 0 5px color-mix(in oklab, var(--sun-300) 80%, transparent));
+}
+
+.veil__charge--void {
+  stroke: var(--void-200);
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--void-400) 85%, transparent));
+}
+
+/* A spark rides the head of the arc. */
+.veil__head {
+  fill: #fff;
+  opacity: 0;
+}
+
+/* The Crown. Its visual centre (the band) sits on the centre of the ring. */
+.crown__piece {
+  position: absolute;
+  left: 14%;
+  top: 12%;
+  width: 72%;
+  aspect-ratio: 1;
+}
+
+.crown__piece picture,
+.crown__piece img,
+.crown__piece .placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.crown__piece img {
+  filter: drop-shadow(0 0 2.5rem color-mix(in oklab, var(--sun-400) 35%, transparent));
+}
+
+/* Drawn on the WebGL stage instead; the picture only holds the place. */
+.crown__piece.is-gl picture {
+  visibility: hidden;
+}
+
+.crown__flash {
+  position: absolute;
+  left: 20%;
+  top: 38%;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff,
+    color-mix(in oklab, var(--sun-100) 85%, transparent) 18%,
+    color-mix(in oklab, var(--sun-300) 40%, transparent) 45%,
+    transparent
+  );
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Cracks across the screen: a hot core inside two layers of glow. Each path
+   draws itself in its own share of the time (drawCracks in crown.ts). */
+.crown__cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.crack path,
+.rift path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.crack path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Glow, light, core. The glow is blurred, so it has no edge to see. */
+.crack--0 {
+  filter: blur(5px);
+}
+
+.crack--0 path {
+  stroke: color-mix(in oklab, var(--void-400) 55%, transparent);
+}
+
+.crack--1 path {
+  stroke: color-mix(in oklab, var(--void-300) 45%, transparent);
+}
+
+.crack--2 path {
+  stroke: color-mix(in oklab, var(--void-50) 90%, transparent);
+}
+
+/* The mask of the rift: wide soft bands along the cracks. */
+.rift--0,
+.rift--1 {
+  filter: blur(22px);
+}
+
+.rift--1 {
+  filter: blur(8px);
+}
+
+/* ── Label and beats ────────────────────────────────────────────────── */
+
+/* The label stays put; each beat hangs from the same line under it. */
+.crown__copy {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(2.5rem, 7vh, 5rem);
+  display: grid;
+  justify-items: center;
+}
+
+.crown__label {
+  color: var(--text-200);
+}
+
+.crown__label .oline {
+  --oline-w: 4rem;
+}
+
+.crown__beats {
+  justify-self: stretch;
+  display: grid;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crown__beat {
+  grid-area: 1 / 1;
+  align-self: start;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.crown__line {
+  max-width: 22em;
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  font-size: clamp(1.875rem, 2.7vw, 3.375rem);
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  color: var(--text-strong);
+  text-shadow:
+    0 1px 14px rgb(0 0 0 / 0.55),
+    0 0 28px color-mix(in oklab, var(--accent-300) 28%, transparent);
+}
+
+.crown__line .word {
+  will-change: transform, opacity, filter;
+}
+
+.crown__text {
+  max-width: 37rem;
+  margin-top: 1.1rem;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--text-300);
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+}
+
+/* Beat counter, bottom right: 01 / 03 over a hairline that fills. */
+.crown__count {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(2.75rem, 8vh, 5.5rem);
+  display: grid;
+  justify-items: end;
+  gap: 0.75rem;
+}
+
+.crown__count .pager__count {
+  font-size: 1rem;
+}
+
+.crown__progress {
+  --p: 0;
+  position: relative;
+  width: 7rem;
+  height: 1px;
+  background: var(--lum-faint);
+}
+
+.crown__progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--lum));
+  box-shadow: 0 0 6px var(--halo);
+  scale: var(--p) 1;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil__runes,
+  .crown__hollow::before,
+  .crown__hollow::after,
+  .crown__hollow i {
+    animation: none;
+  }
+}
+
+/* ── Narrow screens ─────────────────────────────────────────────────── *
+ * The same scene, set higher: the emblem takes what the copy leaves, the
+ * counter goes under the copy, to the middle.                           */
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .crown {
+    /* Kept for the label, the longest beat and the counter. */
+    --copy: clamp(20rem, 46svh, 25rem);
+    --free: calc(100svh - var(--copy) - var(--header-h));
+    --emblem: clamp(10rem, var(--free) * 0.94, 86vw);
+    --emblem-y: calc(var(--header-h) + var(--free) / 2);
+  }
+
+  .crown__stage {
+    height: 100svh;
+    /* Lets go of the screen together with the backdrop, which is taller by the
+       browser's bar: the Hollow stays in the middle of the ring. */
+    margin-bottom: calc(100vh - 100svh);
+  }
+
+  .crown__copy {
+    top: calc(100svh - var(--copy));
+    bottom: auto;
+  }
+
+  .crown__line {
+    font-size: clamp(1.75rem, 4.6vw, 2.75rem);
+  }
+
+  .crown__text {
+    font-size: var(--fs-body);
+  }
+
+  .crown__count {
+    left: 50%;
+    right: auto;
+    bottom: 1.75rem;
+    width: 7rem;
+    margin-left: -3.5rem;
+    justify-items: center;
+    gap: 0.6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .crown__label .oline {
+    --oline-w: 2.25rem;
+  }
+
+  .crown__beats {
+    margin-top: 0.9rem;
+  }
+
+  .crown__text {
+    margin-top: 0.8rem;
+  }
+}
+
+/* A phone on its side: the emblem clears the label. */
+@media (max-width: 1023px) and (max-height: 539.98px) and (orientation: landscape) {
+  .crown {
+    --emblem: 46vh;
+    --emblem-y: 36%;
+  }
+
+  .crown__copy {
+    bottom: 1.25rem;
+  }
+}
