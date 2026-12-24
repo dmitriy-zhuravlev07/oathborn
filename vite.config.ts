@@ -6,7 +6,7 @@ import manifestJson from './src/generated/images.json' with { type: 'json' };
  * or 'https://name.github.io/oathborn/'. Link previews need the full address of
  * the cover: until this is filled in, they may come without the picture.
  */
-const SITE_URL: string = '';
+const SITE_URL: string = 'https://oathborn.dzlabs.workers.dev/';
 
 const manifest = manifestJson as Record<string, { file: string; widths: number[]; formats: string[] }>;
 

@@ -2,7 +2,9 @@
 
 A cinematic one-page site for **Oathborn**, a fantasy MMORPG that does not exist. The world, the interface and every scroll-driven scene were made for this portfolio project.
 
-![Oathborn: the first screen of the site](public/og-cover.jpg)
+**[Live demo](https://oathborn.dzlabs.workers.dev/)**
+
+[![Oathborn: the first screen of the site](public/og-cover.jpg)](https://oathborn.dzlabs.workers.dev/)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
@@ -99,7 +101,7 @@ The site opens at `http://localhost:5173`. In development, `/kit.html` shows the
 | `npm run preview` | Serves the finished build |
 | `npm run typecheck` | Checks types only |
 
-`dist/` is a static site and can be placed on any hosting, in the root or in a subfolder. Before publishing, set `SITE_URL` in [`vite.config.ts`](vite.config.ts): link previews need the full address of the cover picture. Settings for Cloudflare are in [`wrangler.jsonc`](wrangler.jsonc); it takes files up to 25 MB.
+`dist/` is a static site and can be placed on any hosting, in the root or in a subfolder. To publish it at another address, change `SITE_URL` in [`vite.config.ts`](vite.config.ts): link previews need the full address of the cover picture. Settings for Cloudflare are in [`wrangler.jsonc`](wrangler.jsonc); it takes files up to 25 MB.
 
 <details>
 <summary>Asset scripts</summary>
