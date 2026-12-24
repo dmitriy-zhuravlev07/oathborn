@@ -99,7 +99,7 @@ The site opens at `http://localhost:5173`. In development, `/kit.html` shows the
 | `npm run preview` | Serves the finished build |
 | `npm run typecheck` | Checks types only |
 
-`dist/` is a static site and can be placed on any hosting, in the root or in a subfolder. Before publishing, set `SITE_URL` in [`vite.config.ts`](vite.config.ts): link previews need the full address of the cover picture.
+`dist/` is a static site and can be placed on any hosting, in the root or in a subfolder. Before publishing, set `SITE_URL` in [`vite.config.ts`](vite.config.ts): link previews need the full address of the cover picture. Settings for Cloudflare are in [`wrangler.jsonc`](wrangler.jsonc); it takes files up to 25 MB.
 
 <details>
 <summary>Asset scripts</summary>

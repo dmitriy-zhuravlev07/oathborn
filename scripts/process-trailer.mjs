@@ -31,6 +31,8 @@ const MASTER = path.join(ROOT, 'assets-raw/trailer/master.mkv');
 const [W, H, FPS] = [1920, 1080, 30];
 /** Integrated loudness of the finished sound, LUFS. */
 const LOUDNESS = -16;
+/** The largest file Cloudflare accepts, bytes. */
+const MAX_FILE = 25 * 1024 * 1024;
 
 const args = process.argv.slice(2);
 const option = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : null);
@@ -125,11 +127,27 @@ if (option('at')) {
   const video = path.join(ROOT, 'public/video');
   const tags = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-map_metadata', '-1'];
   const sound = ['-c:a', 'aac', '-b:a', '160k'];
+  const h264 = (rate, max) => ['-c:v', 'libx264', ...rate, '-maxrate', max, '-bufsize', '9M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-g', '90', ...tags];
   // The start of the file holds its index, so it plays while it is loading.
-  const h264 = (crf, max) => ['-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-maxrate', max, '-bufsize', '9M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-g', '90', ...tags, ...sound, '-movflags', '+faststart'];
+  const finish = ['-shortest', ...sound, '-movflags', '+faststart'];
+  // The large one has to fit MAX_FILE: two passes at a set rate give a size known beforehand.
+  const large = async () => {
+    const notes = fs.mkdtempSync(path.join(os.tmpdir(), 'oathborn-passes-'));
+    const pass = (n) => [...h264(['-preset', 'veryslow', '-b:v', '2900k'], '5500k'), '-pass', String(n), '-passlogfile', path.join(notes, 'pass')];
+    try {
+      await ffmpeg(['-i', MASTER, ...pass(1), '-an', '-f', 'null', '-']).ended;
+      await ffmpeg(['-i', MASTER, '-i', wav, ...pass(2), ...finish, path.join(video, 'trailer.mp4')]).ended;
+    } finally {
+      fs.rmSync(notes, { recursive: true, force: true });
+    }
+  };
   await Promise.all([
-    ffmpeg(['-i', MASTER, '-i', wav, '-shortest', ...h264(21, '5500k'), path.join(video, 'trailer.mp4')]).ended,
-    ffmpeg(['-i', MASTER, '-i', wav, '-shortest', '-vf', 'scale=1280:720:flags=lanczos', ...h264(22, '2600k'), path.join(video, 'trailer-720.mp4')]).ended,
+    large(),
+    ffmpeg(['-i', MASTER, '-i', wav, '-vf', 'scale=1280:720:flags=lanczos', ...h264(['-preset', 'slow', '-crf', '22'], '2600k'), ...finish, path.join(video, 'trailer-720.mp4')]).ended,
   ]);
-  for (const file of ['trailer.mp4', 'trailer-720.mp4']) console.log(`${file} ${(fs.statSync(path.join(video, file)).size / 1024 / 1024).toFixed(1)} MB`);
+  for (const file of ['trailer.mp4', 'trailer-720.mp4']) {
+    const { size } = fs.statSync(path.join(video, file));
+    console.log(`${file} ${(size / 1024 / 1024).toFixed(1)} MB`);
+    if (size > MAX_FILE) throw new Error(`${file} is over 25 MB: Cloudflare will not take it, lower its bitrate`);
+  }
 }

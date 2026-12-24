@@ -1,0 +1,12 @@
+{
+  // Cloudflare: the built site as plain static files, with its own 404 page.
+  // Without this file Cloudflare guesses the settings and answers every wrong
+  // address with the landing page.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "oathborn",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
