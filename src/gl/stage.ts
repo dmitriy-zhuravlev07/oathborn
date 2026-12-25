@@ -3,8 +3,9 @@
  *
  * Every WebGL effect (particles, crown shatter, class dissolve, banners, gallery
  * distortion) is a layer registered here. Layers that are off screen report
- * isActive() === false and are neither updated nor drawn. Rendering runs on
- * gsap.ticker, the same clock as Lenis and ScrollTrigger. On touch screens the
+ * isActive() === false and are neither updated nor drawn, and a frame in which
+ * no layer has changed is not drawn again: the canvas keeps the last one.
+ * Rendering runs on gsap.ticker, the same clock as Lenis and ScrollTrigger. On touch screens the
  * canvas lies in the page instead of being fixed (dock.ts), so a layer takes the
  * place of its slot from slotBox(), never from getBoundingClientRect().
  */
@@ -23,8 +24,8 @@ export interface GlLayer {
   isActive(): boolean;
   /** Viewport size in CSS pixels. Called once on add and on every resize. */
   resize?(width: number, height: number, pixelRatio: number): void;
-  /** Time and delta in seconds. */
-  update?(time: number, delta: number): void;
+  /** Time and delta in seconds. Returns false when it would draw the same as the last time. */
+  update?(time: number, delta: number): boolean | void;
   render(renderer: WebGLRenderer): void;
   dispose?(): void;
 }
@@ -53,6 +54,8 @@ export function initGlStage(canvas: HTMLCanvasElement): GlStage | null {
       canvas,
       alpha: true,
       antialias: false,
+      // Every layer is flat and drawn in order.
+      depth: false,
       powerPreference: 'high-performance',
       premultipliedAlpha: true,
     });
@@ -71,20 +74,27 @@ export function initGlStage(canvas: HTMLCanvasElement): GlStage | null {
   // Asking for an extension waits for the GPU too, but only the first time:
   // better now, behind the loader, than in the middle of the intro.
   for (const name of ['EXT_texture_filter_anisotropic', 'KHR_parallel_shader_compile']) renderer.extensions.has(name);
-  canvas.addEventListener('webglcontextrestored', restoreTextures);
+  // After that the pictures come back one by one, so every frame is drawn.
+  let restored = false;
+  canvas.addEventListener('webglcontextrestored', () => {
+    restored = true;
+    restoreTextures();
+  });
   const dock = env.finePointer ? null : createDock(canvas);
 
   const layers: GlLayer[] = [];
   let width = 0;
   let height = 0;
   let pixelRatio = 1;
-  let drewLastFrame = false;
+  /** The layers on the canvas now. */
+  let drawn: GlLayer[] = [];
   let stale = false;
 
   // The size of the canvas itself, not of the window: innerWidth counts the
   // scrollbar, and everything drawn would sit a few pixels left of its slot.
   const resize = (): void => {
     stale = false;
+    drawn = [];
     width = canvas.clientWidth || window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
     pixelRatio = env.glPixelRatio;
@@ -106,21 +116,24 @@ export function initGlStage(canvas: HTMLCanvasElement): GlStage | null {
 
     if (active.length === 0) {
       // Clear once when the last layer goes off screen, then stay idle.
-      if (drewLastFrame) {
+      if (drawn.length > 0) {
         renderer.clear();
-        drewLastFrame = false;
+        drawn = [];
         dock?.rest();
       }
       return;
     }
 
     dock?.place(new Set(active.map((layer) => layer.anchor)), height);
+    let changed = restored || active.length !== drawn.length;
+    active.forEach((layer, i) => {
+      // Every layer is updated, also after one that has changed.
+      if (layer.update?.(time, delta) !== false || layer !== drawn[i]) changed = true;
+    });
+    if (!changed) return;
     renderer.clear();
-    for (const layer of active) {
-      layer.update?.(time, delta);
-      layer.render(renderer);
-    }
-    drewLastFrame = true;
+    for (const layer of active) layer.render(renderer);
+    drawn = active;
   };
 
   resize();

@@ -157,8 +157,8 @@
   content: '';
   position: absolute;
   inset: 0;
+  /* No blur on top: these gradients are soft already, and a moving blur is worked out anew on every frame. */
   background: var(--haze);
-  filter: blur(18px);
   animation: haze-drift 38s ease-in-out infinite alternate;
 }
 

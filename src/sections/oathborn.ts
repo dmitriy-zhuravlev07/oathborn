@@ -108,7 +108,7 @@ export function initOathborn(root: HTMLElement): void {
   const $$ = <T extends Element = HTMLElement>(s: string): T[] => [...root.querySelectorAll<T>(s)];
   const reduced = env.reducedMotion;
 
-  const rays = $<SVGSVGElement>('.oathborn__rays');
+  const rays = $<SVGSVGElement>('.oathborn__rays svg');
   if (rays) {
     rays.setAttribute('viewBox', '0 0 1000 1000');
     rays.innerHTML = raysMarkup();

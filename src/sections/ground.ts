@@ -97,7 +97,11 @@ const smooth = (t: number): number => {
   return x * x * (3 - 2 * x);
 };
 
-/** A tile of soft fog that repeats on both sides, as an image URL. */
+/**
+ * A tile of soft fog that repeats sideways, as an image URL. It fades out at
+ * the top and the bottom by itself: a CSS mask over the two drifting layers
+ * cost two passes over the whole screen on every frame of the page.
+ */
 function mistTile(): Promise<string> {
   const w = 384;
   const h = 192;
@@ -127,6 +131,8 @@ function mistTile(): Promise<string> {
   const bendY = [noise(3, 4), noise(8, 9)];
   const pixels = ctx.createImageData(w, h);
   for (let y = 0; y < h; y++) {
+    const level = (y + 0.5) / h;
+    const fade = Math.min(1, level / 0.45, (1 - level) / 0.3);
     for (let x = 0; x < w; x++) {
       const u = x / w;
       const v = y / h;
@@ -134,7 +140,7 @@ function mistTile(): Promise<string> {
       const bx = u + ((bendX[0]?.(u, v) ?? 0) - 0.5) * 0.34 + ((bendX[1]?.(u, v) ?? 0) - 0.5) * 0.12;
       const by = v + ((bendY[0]?.(u, v) ?? 0) - 0.5) * 0.4 + ((bendY[1]?.(u, v) ?? 0) - 0.5) * 0.14;
       const sum = octaves.reduce((total, octave, k) => total + octave(bx, by) * 0.5 ** (k + 1), 0) / 0.9375;
-      pixels.data.set([176, 188, 214, Math.round(smooth((sum - 0.32) / 0.42) * 255)], (y * w + x) * 4);
+      pixels.data.set([176, 188, 214, Math.round(smooth((sum - 0.32) / 0.42) * fade * 255)], (y * w + x) * 4);
     }
   }
   ctx.putImageData(pixels, 0, 0);

@@ -188,6 +188,17 @@ const fragmentShader = /* glsl */ `
     return texture2D(uTitan, uv) * inside.x * inside.y;
   }
 
+  // Where on the picture of the Titan this point is.
+  vec2 titanUv() {
+    float size = mix(uTitanSize * 0.434, uTitanSize, uNear);
+    float feet = mix(uTitanFeet * 0.708, uTitanFeet, uNear);
+    float centre = mix(uCentre.x, uTitanX, uNear);
+    vec2 uv = vec2((vPos.x - centre) / (size * 2.0 / 3.0) + 0.5, (feet - vPos.y) / size);
+    // It breathes: the chest rises, the feet stay.
+    uv.y -= sin(uTime * 0.9) * 0.0022 * smoothstep(0.2, 0.9, uv.y);
+    return uv;
+  }
+
   void main() {
     vec2 q = vPos - uCentre;
     float far = outside(q);
@@ -215,7 +226,10 @@ const fragmentShader = /* glsl */ `
     float alpha = hole;
     // Outside the opening its light only falls on the dark in front of it.
     float spill = exp(-max(far, 0.0) * 6.5) * (0.3 * uWeb + 0.7 * uOpen);
-    if (hole > 0.001) {
+    // The clouds are the dearest part: not counted where the Titan stands in front of them.
+    bool covered = false;
+    if (uNear > 0.16 && hole > 0.999) covered = titanAt(titanUv()).a > 0.998;
+    if (hole > 0.001 && !covered) {
       col = hollow(q, light);
       // The first light through the cracks is much stronger.
       col += mix(MID, PALE, 0.5 + 0.5 * uFlash) * uFlash;
@@ -224,16 +238,13 @@ const fragmentShader = /* glsl */ `
       col *= hole;
     }
     // The clouds smoke out over the edge.
-    float smoke = (1.0 - hole) * exp(-max(far, 0.0) * 13.0) * smoothstep(0.35, 0.8, fbm(q * vec2(6.0, 5.0) - vec2(uTime * 0.03, uTime * 0.05))) * uOpen;
+    float smoke = 0.0;
+    if (uOpen > 0.0 && hole < 1.0 && far < 0.55)
+      smoke = (1.0 - hole) * exp(-max(far, 0.0) * 13.0) * smoothstep(0.35, 0.8, fbm(q * vec2(6.0, 5.0) - vec2(uTime * 0.03, uTime * 0.05))) * uOpen;
 
     // ── The Titan ─────────────────────────────────────────────────────
     if (uNear > 0.001) {
-      float size = mix(uTitanSize * 0.434, uTitanSize, uNear);
-      float feet = mix(uTitanFeet * 0.708, uTitanFeet, uNear);
-      float centre = mix(uCentre.x, uTitanX, uNear);
-      vec2 uv = vec2((vPos.x - centre) / (size * 2.0 / 3.0) + 0.5, (feet - vPos.y) / size);
-      // It breathes: the chest rises, the feet stay.
-      uv.y -= sin(uTime * 0.9) * 0.0022 * smoothstep(0.2, 0.9, uv.y);
+      vec2 uv = titanUv();
       if (uv.x > -0.1 && uv.x < 1.1 && uv.y > 0.0 && uv.y < 1.05) {
         vec4 t = titanAt(uv);
         vec3 stone = t.rgb;

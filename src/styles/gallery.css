@@ -115,8 +115,17 @@
   color: var(--text-200);
 }
 
+/* One line under every card; the whole caption is in the viewer. */
+.shot__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .shot__num {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 0.9rem;
   font-family: var(--font-label);
@@ -401,5 +410,15 @@
 @media (max-width: 640px) {
   .gallery__controls {
     display: none;
+  }
+
+  /* A shorter line after the number: most captions then fit whole. */
+  .shot__caption,
+  .shot__num {
+    gap: 0.6rem;
+  }
+
+  .shot__num::after {
+    width: 1.1rem;
   }
 }

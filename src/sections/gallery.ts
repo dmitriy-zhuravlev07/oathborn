@@ -53,7 +53,7 @@ export function renderGallery(root: HTMLElement): void {
         <button class="shot__open" type="button" aria-label="Open screenshot: ${s.caption}">
           <span class="shot__img" data-image="${s.image}" data-sizes="(min-width: 1200px) 40vw, 70vw" data-alt=""></span>
         </button>
-        <p class="shot__caption"><span class="shot__num">${pad(i + 1)}</span>${s.caption}</p>
+        <p class="shot__caption"><span class="shot__num">${pad(i + 1)}</span><span class="shot__text">${s.caption}</span></p>
       </li>`,
     ).join('');
   }

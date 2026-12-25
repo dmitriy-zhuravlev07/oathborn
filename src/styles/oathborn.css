@@ -122,13 +122,20 @@
   );
 }
 
+/* The box is scaled by the timeline and turns by itself; the drawing in it
+   stands still. Turned as an SVG it made the browser sort the layers of the
+   whole page anew on every frame. */
 .oathborn__rays {
   position: absolute;
   inset: 0;
+  animation: oathborn-turn 160s linear infinite;
+}
+
+.oathborn__rays svg {
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: oathborn-turn 160s linear infinite;
 }
 
 .oathborn__ray {

@@ -28,15 +28,35 @@ interface Style {
 
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
+const GLOW = 64;
+const glows = new Map<string, HTMLCanvasElement>();
+
+/** The glow of a colour, drawn once: a gradient made anew for every spark on every frame is slow on a phone. */
+function glowOf(rgb: string): HTMLCanvasElement {
+  let sprite = glows.get(rgb);
+  if (sprite) return sprite;
+  sprite = document.createElement('canvas');
+  sprite.width = sprite.height = GLOW;
+  const ctx = sprite.getContext('2d');
+  if (ctx) {
+    const half = GLOW / 2;
+    const g = ctx.createRadialGradient(half, half, 0, half, half, half);
+    g.addColorStop(0, `rgba(${rgb},1)`);
+    g.addColorStop(0.35, `rgba(${rgb},0.45)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, GLOW, GLOW);
+  }
+  glows.set(rgb, sprite);
+  return sprite;
+}
+
 /** A round glow: a bright core fading out. */
 function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, rgb: string, a: number): void {
   if (a <= 0.004) return;
-  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, `rgba(${rgb},${a})`);
-  g.addColorStop(0.35, `rgba(${rgb},${a * 0.45})`);
-  g.addColorStop(1, `rgba(${rgb},0)`);
-  ctx.fillStyle = g;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha = Math.min(1, a);
+  ctx.drawImage(glowOf(rgb), x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha = 1;
 }
 
 // Positions are in units of the canvas height (0..1 down, 0..aspect across),

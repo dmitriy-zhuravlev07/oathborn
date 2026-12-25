@@ -23,6 +23,7 @@ import {
 } from 'three';
 import { slotBox } from './dock.ts';
 import type { GlLayer } from './stage.ts';
+import { createWatch } from './watch.ts';
 import { loadTexture, warmShaders } from './texture.ts';
 
 const vertexShader = /* glsl */ `
@@ -131,6 +132,7 @@ export function createGallery(options: GalleryOptions): Gallery {
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const geometry = new PlaneGeometry(1, 1, 28, 18);
   const textures: Texture[] = [];
+  const changed = createWatch();
 
   const cards = options.slots.map(() => {
     const material = new ShaderMaterial({
@@ -179,6 +181,7 @@ export function createGallery(options: GalleryOptions): Gallery {
     },
     update(_time, delta) {
       const dt = Math.max(delta, 1 / 240);
+      const values: number[] = [];
       cards.forEach((c, i) => {
         const slot = options.slots[i];
         if (!slot) return;
@@ -203,6 +206,9 @@ export function createGallery(options: GalleryOptions): Gallery {
         const k = jumped ? 0 : Math.min(1, delta * 9);
         c.vel[0] = (c.vel[0] ?? 0) + (tx - (c.vel[0] ?? 0)) * k;
         c.vel[1] = (c.vel[1] ?? 0) + (ty - (c.vel[1] ?? 0)) * k;
+        // Come to rest: a last trace of speed too small to see would keep the strip redrawn.
+        if (tx === 0 && Math.abs(c.vel[0] ?? 0) < 1) c.vel[0] = 0;
+        if (ty === 0 && Math.abs(c.vel[1] ?? 0) < 1) c.vel[1] = 0;
         const clamp = (v: number, m: number): number => Math.max(-m, Math.min(m, v));
         if (c.ready) c.loaded = Math.min(1, c.loaded + delta * 2.5);
         const u = c.material.uniforms;
@@ -211,7 +217,9 @@ export function createGallery(options: GalleryOptions): Gallery {
         u.uHover!.value = layer.hover[i] ?? 0;
         u.uAlpha!.value = layer.alpha[i] ?? 0;
         u.uLoaded!.value = c.loaded;
+        values.push(...rect, c.vel[0] ?? 0, c.vel[1] ?? 0, layer.hover[i] ?? 0, layer.alpha[i] ?? 0, c.loaded);
       });
+      return changed(values);
     },
     render(renderer: WebGLRenderer) {
       renderer.render(scene, camera);

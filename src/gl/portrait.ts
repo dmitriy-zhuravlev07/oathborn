@@ -28,6 +28,7 @@ import {
 import { loadTexture, warmShaders } from './texture.ts';
 import { slotBox } from './dock.ts';
 import type { GlLayer } from './stage.ts';
+import { createWatch } from './watch.ts';
 
 const vertexShader = /* glsl */ `
   uniform vec4 uRect;
@@ -101,6 +102,14 @@ const fragmentShader = /* glsl */ `
 
   void main() {
     vec2 uv = vUv;
+    // At rest, nearly all of the time: the picture and its faint rim, without the noise.
+    if (uProgress >= 1.0) {
+      vec4 still = pic(uTo, uv);
+      float foot = smoothstep(0.0, 0.3, uv.y);
+      still.rgb += uToColor * rim(uTo, uv, still.a) * 0.35;
+      gl_FragColor = still * foot * foot * uReveal;
+      return;
+    }
     float n = fbm(uv * vec2(7.0, 10.5) + vec2(0.0, uTime * 0.05));
     // The legs are cut by the frame: let them fade into the dark.
     float floorFade = smoothstep(0.0, 0.3, uv.y);
@@ -208,6 +217,7 @@ export function createPortrait(options: PortraitOptions): Portrait {
     return texture;
   };
 
+  const changed = createWatch();
   let ready = false;
   /** Counts the calls of show(): pictures may arrive in another order than they were asked for. */
   let asked = 0;
@@ -241,10 +251,14 @@ export function createPortrait(options: PortraitOptions): Portrait {
       uniforms.uView.value = [width, height];
     },
     update(time) {
-      uniforms.uRect.value = slotBox(options.slot);
+      const rect = slotBox(options.slot);
+      uniforms.uRect.value = rect;
       uniforms.uTime.value = time;
       uniforms.uProgress.value = layer.progress;
       uniforms.uReveal.value = layer.reveal;
+      // Only the change from one hero to the next moves with time.
+      const moved = changed([...rect, layer.reveal, asked, layer.progress]);
+      return moved || layer.progress < 1;
     },
     render(renderer: WebGLRenderer) {
       renderer.render(scene, camera);

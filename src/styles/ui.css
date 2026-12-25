@@ -223,6 +223,18 @@ i.sep {
   --oline-w: 4.5rem;
 }
 
+/* The line before a label that is centred on narrow screens only: there it has
+   a mark on both sides, elsewhere only after it. */
+.eyebrow .eyebrow__lead {
+  display: none;
+}
+
+@media (orientation: portrait), (max-width: 1023px) and (min-height: 540px) {
+  .eyebrow .eyebrow__lead {
+    display: inline-flex;
+  }
+}
+
 /* Lockup: a label over a title that glows a little, as names in a game UI do. */
 .lockup {
   display: grid;

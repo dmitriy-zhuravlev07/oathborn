@@ -230,7 +230,9 @@
   font-size: 19px;
   letter-spacing: 2.4px;
   fill: color-mix(in oklab, var(--lum) 46%, transparent);
-  animation: veil-runes 9s ease-in-out infinite alternate;
+  /* In steps too small to see: text in an SVG is painted on the main thread,
+     and a smooth change redrew the whole ring on every frame. */
+  animation: veil-runes 9s steps(30) infinite alternate;
 }
 
 .veil__seg:nth-child(2n) .veil__runes {
@@ -239,6 +241,10 @@
 
 .veil__seg:nth-child(3n) .veil__runes {
   animation-delay: -7s;
+}
+
+.crown__veil.is-unseen .veil__runes {
+  animation-play-state: paused;
 }
 
 @keyframes veil-runes {

@@ -119,6 +119,12 @@
   visibility: hidden;
 }
 
+/* Hidden, but still counted on every frame if it moved. */
+.threat.is-gl .threat__ground::before,
+.threat.is-gl .threat__ground::after {
+  animation: none;
+}
+
 .threat__rift {
   position: absolute;
   inset: 0;

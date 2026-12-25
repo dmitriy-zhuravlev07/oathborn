@@ -80,7 +80,7 @@ export function renderClasses(root: HTMLElement): void {
   panel.setAttribute('aria-labelledby', `class-tab-${CLASSES[0]?.id ?? ''}`);
   panel.innerHTML = `
     <p class="eyebrow label classes__label">
-      <span class="classes__label-text">III. Classes</span><span class="oline" data-oline="trail"></span>
+      <span class="oline eyebrow__lead" data-oline="lead"></span><span class="classes__label-text">III. Classes</span><span class="oline" data-oline="trail"></span>
     </p>
     <div class="cls">
       <h3 class="cls__name"></h3>

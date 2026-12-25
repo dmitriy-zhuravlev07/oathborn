@@ -142,7 +142,6 @@
   height: 100%;
   background: var(--mist, none) 0 0 / 130vw 100%;
   opacity: 0.1;
-  mask: linear-gradient(180deg, transparent, #000 45%, #000 70%, transparent);
   animation: ground-drift 150s linear infinite;
 }
 

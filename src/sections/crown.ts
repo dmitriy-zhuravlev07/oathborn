@@ -324,6 +324,8 @@ export function initCrown(root: HTMLElement, stage: GlStage | null): void {
   // On screen: the scene and the start of the next chapter, where embers linger.
   let onScreen = false;
   onScreenChange(root, (visible) => (onScreen = visible));
+  // The runes flicker only while the ring is seen: the chapter lies right under the hero and counts as near all the time there.
+  onScreenChange(veilSvg, (visible) => veilSvg.classList.toggle('is-unseen', !visible), '-1px 0px');
 
   // The Crown on the WebGL stage; the DOM picture is the fallback.
   const crownArt = getImage('O01');
