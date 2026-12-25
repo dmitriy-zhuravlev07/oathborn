@@ -5,6 +5,15 @@
 :root {
   /* Air between chapters: the ground (ground.css) carries one into the next. */
   --chapter-gap: 16vh;
+  /* The length of the pinned scenes: a share of the scroll they take on a wide screen. */
+  --reel: 1;
+}
+
+/* A swipe carries the page less far than a wheel does. */
+@media (orientation: portrait), (max-width: 1023px), (pointer: coarse) {
+  :root {
+    --reel: 0.8;
+  }
 }
 
 /* The page's own colour, under the art layers: an element of its own, so the

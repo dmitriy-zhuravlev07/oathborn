@@ -281,6 +281,7 @@ export function initGallery(root: HTMLElement, stage: GlStage | null): void {
               return entry ? pictureUrl(entry, pickWidth(entry, w)) : '';
             }),
           isActive: () => onScreen && !covered,
+          anchor: viewport,
         })
       : null;
   if (layer && stage) {

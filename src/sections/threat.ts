@@ -73,6 +73,8 @@ export function initThreat(root: HTMLElement, stage: GlStage | null): void {
   const art = getImage('T01');
   let onScreen = false;
   onScreenChange(root, (visible) => (onScreen = visible));
+  // The box the backdrop is held in: it stands still for longer than the section.
+  const anchor = backdrop.parentElement ?? root;
   const rift =
     stage && art
       ? createRift({
@@ -88,10 +90,11 @@ export function initThreat(root: HTMLElement, stage: GlStage | null): void {
           },
           stacked: () => env.stacked,
           isActive: () => onScreen,
+          anchor,
           onReady: () => root.classList.add('is-gl'),
         })
       : null;
-  const sparks = rift ? createEmbers({ count: 90, isActive: () => onScreen }) : null;
+  const sparks = rift ? createEmbers({ count: 90, isActive: () => onScreen, anchor }) : null;
   if (stage && rift && sparks) {
     stage.add(rift);
     prepare(root, () => rift.load(stage.renderer));

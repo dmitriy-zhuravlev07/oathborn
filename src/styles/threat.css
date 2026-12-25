@@ -9,7 +9,7 @@
 
 .threat {
   position: relative;
-  height: 420vh;
+  height: calc(100vh + 320vh * var(--reel, 1));
   margin-top: var(--chapter-gap);
 }
 

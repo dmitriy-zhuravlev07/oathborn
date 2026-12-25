@@ -197,7 +197,7 @@ function playIntro(
   if (oath) tl.from(oath, { scaleY: 0, transformOrigin: '50% 50%', duration: 1.1 }, 0.9);
   tl.from($$('.wordmark__o .o-fill, .wordmark__o .o-core'), { opacity: 0, duration: 0.7 }, 1.3).from(
     chars,
-    { opacity: 0, x: -10, filter: 'blur(10px)', duration: 1.2, stagger: 0.055 },
+    { opacity: 0, x: -10, filter: 'blur(10px)', duration: 1.2, stagger: 0.055, clearProps: 'filter' },
     0.7,
   );
 

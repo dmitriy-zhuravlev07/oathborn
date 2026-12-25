@@ -26,6 +26,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { loadTexture, warmShaders } from './texture.ts';
+import { slotBox } from './dock.ts';
 import type { GlLayer } from './stage.ts';
 
 const vertexShader = /* glsl */ `
@@ -214,6 +215,7 @@ export function createPortrait(options: PortraitOptions): Portrait {
 
   const layer: Portrait = {
     order: 4,
+    anchor: options.slot,
     progress: 1,
     reveal: 0,
     async show(url, color) {
@@ -239,8 +241,7 @@ export function createPortrait(options: PortraitOptions): Portrait {
       uniforms.uView.value = [width, height];
     },
     update(time) {
-      const r = options.slot.getBoundingClientRect();
-      uniforms.uRect.value = [r.left, r.top, r.width, r.height];
+      uniforms.uRect.value = slotBox(options.slot);
       uniforms.uTime.value = time;
       uniforms.uProgress.value = layer.progress;
       uniforms.uReveal.value = layer.reveal;

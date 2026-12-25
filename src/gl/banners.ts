@@ -29,6 +29,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { gpuTurn } from '../core/prepare.ts';
+import { slotBox } from './dock.ts';
 import type { GlLayer } from './stage.ts';
 import { warmShaders } from './texture.ts';
 
@@ -95,6 +96,8 @@ interface BannersOptions {
   slots: HTMLElement[];
   pictures: HTMLCanvasElement[];
   isActive: () => boolean;
+  /** See GlLayer.anchor. */
+  anchor?: Element;
 }
 
 export function createBanners(options: BannersOptions): Banners {
@@ -154,6 +157,7 @@ export function createBanners(options: BannersOptions): Banners {
 
   const layer: Banners = {
     order: 4,
+    anchor: options.anchor,
     hover: options.pictures.map(() => 0),
     dim: options.pictures.map(() => 0),
     reveal: 0,
@@ -174,9 +178,8 @@ export function createBanners(options: BannersOptions): Banners {
       meshes.forEach((m, i) => {
         const slot = options.slots[i];
         if (!slot) return;
-        const r = slot.getBoundingClientRect();
         const u = m.material.uniforms;
-        u.uRect!.value = [r.left, r.top, r.width, r.height];
+        u.uRect!.value = slotBox(slot);
         u.uTime!.value = time;
         u.uGust!.value = gust;
         u.uHover!.value = layer.hover[i] ?? 0;

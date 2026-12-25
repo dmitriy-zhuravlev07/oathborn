@@ -162,7 +162,6 @@
   display: block;
   width: var(--bw);
   height: calc(var(--bw) * 2);
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* The rod: a line of light a little wider than the cloth, a spark at each end. */

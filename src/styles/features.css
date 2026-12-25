@@ -15,7 +15,7 @@
   /* Width of the picture. */
   --mw: min(56vw, (100vh - var(--header-h) - 8rem) * 1.5);
   position: relative;
-  height: 520vh;
+  height: calc(100vh + 420vh * var(--reel, 1));
   margin-top: var(--chapter-gap);
 }
 
@@ -460,7 +460,6 @@
     min-height: 3rem;
     padding: 0;
     border-bottom: 1px solid var(--lum-faint);
-    -webkit-tap-highlight-color: transparent;
   }
 
   .feature__num {

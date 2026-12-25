@@ -21,6 +21,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
+import { slotBox } from './dock.ts';
 import type { GlLayer } from './stage.ts';
 import { loadTexture, warmShaders } from './texture.ts';
 
@@ -121,6 +122,8 @@ interface GalleryOptions {
   /** URL of each picture, sized for its card. */
   urls: () => string[];
   isActive: () => boolean;
+  /** See GlLayer.anchor. */
+  anchor?: Element;
 }
 
 export function createGallery(options: GalleryOptions): Gallery {
@@ -148,7 +151,7 @@ export function createGallery(options: GalleryOptions): Gallery {
       blending: NormalBlending,
       premultipliedAlpha: true,
     });
-    const card = { material, last: null as DOMRect | null, vel: [0, 0], loaded: 0, ready: false };
+    const card = { material, last: null as { left: number; top: number } | null, vel: [0, 0], loaded: 0, ready: false };
     const mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false;
     scene.add(mesh);
@@ -157,6 +160,7 @@ export function createGallery(options: GalleryOptions): Gallery {
 
   const layer: Gallery = {
     order: 4,
+    anchor: options.anchor,
     hover: options.slots.map(() => 0),
     alpha: options.slots.map(() => 0),
     async load(renderer) {
@@ -178,15 +182,16 @@ export function createGallery(options: GalleryOptions): Gallery {
       cards.forEach((c, i) => {
         const slot = options.slots[i];
         if (!slot) return;
-        const r = slot.getBoundingClientRect();
-        // Speed on screen, in px per second, eased; the bow is a share of it.
+        const rect = slotBox(slot);
+        const [left, top, width] = rect;
+        // Speed on the canvas, in px per second, eased; the bow is a share of it.
         let tx = 0;
         let ty = 0;
         // A jump of more than a card's width is the strip wrapping round, not motion.
-        const jumped = c.last ? Math.abs(r.left - c.last.left) > r.width : false;
+        const jumped = c.last ? Math.abs(left - c.last.left) > width : false;
         if (c.last && !jumped) {
-          tx = (r.left - c.last.left) / dt;
-          ty = (r.top - c.last.top) / dt;
+          tx = (left - c.last.left) / dt;
+          ty = (top - c.last.top) / dt;
         }
         if (jumped) {
           // Carry the bow of the cards around it, which moved with it.
@@ -194,14 +199,14 @@ export function createGallery(options: GalleryOptions): Gallery {
           c.vel[0] = other?.vel[0] ?? 0;
           c.vel[1] = other?.vel[1] ?? 0;
         }
-        c.last = r;
+        c.last = { left, top };
         const k = jumped ? 0 : Math.min(1, delta * 9);
         c.vel[0] = (c.vel[0] ?? 0) + (tx - (c.vel[0] ?? 0)) * k;
         c.vel[1] = (c.vel[1] ?? 0) + (ty - (c.vel[1] ?? 0)) * k;
         const clamp = (v: number, m: number): number => Math.max(-m, Math.min(m, v));
         if (c.ready) c.loaded = Math.min(1, c.loaded + delta * 2.5);
         const u = c.material.uniforms;
-        u.uRect!.value = [r.left, r.top, r.width, r.height];
+        u.uRect!.value = rect;
         u.uVel!.value = [clamp((c.vel[0] ?? 0) * 0.018, 70), clamp((c.vel[1] ?? 0) * 0.008, 30)];
         u.uHover!.value = layer.hover[i] ?? 0;
         u.uAlpha!.value = layer.alpha[i] ?? 0;

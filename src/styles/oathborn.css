@@ -14,7 +14,7 @@
   /* A link comes in here, in screens from the top: the ring is drawn and catches fire (src/ui/travel.ts). */
   --land: 0.75;
   position: relative;
-  height: 250vh;
+  height: calc(100vh + 150vh * var(--reel, 1));
 }
 
 .oathborn__backdrop,

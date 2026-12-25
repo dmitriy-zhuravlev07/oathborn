@@ -4,16 +4,21 @@
  * Every WebGL effect (particles, crown shatter, class dissolve, banners, gallery
  * distortion) is a layer registered here. Layers that are off screen report
  * isActive() === false and are neither updated nor drawn. Rendering runs on
- * gsap.ticker, the same clock as Lenis and ScrollTrigger.
+ * gsap.ticker, the same clock as Lenis and ScrollTrigger. On touch screens the
+ * canvas lies in the page instead of being fixed (dock.ts), so a layer takes the
+ * place of its slot from slotBox(), never from getBoundingClientRect().
  */
 import { WebGLRenderer, SRGBColorSpace } from 'three';
 import { gsap } from '../core/gsap.ts';
 import { env } from '../core/env.ts';
+import { createDock } from './dock.ts';
 import { restoreTextures } from './texture.ts';
 
 export interface GlLayer {
   /** Draw order: lower values are drawn first. */
   readonly order: number;
+  /** What it moves with on a touch screen: its pinned section, or its slots. Without one it belongs to the screen. */
+  readonly anchor?: Element;
   /** False when the layer has nothing on screen; it is then skipped entirely. */
   isActive(): boolean;
   /** Viewport size in CSS pixels. Called once on add and on every resize. */
@@ -67,6 +72,7 @@ export function initGlStage(canvas: HTMLCanvasElement): GlStage | null {
   // better now, behind the loader, than in the middle of the intro.
   for (const name of ['EXT_texture_filter_anisotropic', 'KHR_parallel_shader_compile']) renderer.extensions.has(name);
   canvas.addEventListener('webglcontextrestored', restoreTextures);
+  const dock = env.finePointer ? null : createDock(canvas);
 
   const layers: GlLayer[] = [];
   let width = 0;
@@ -88,7 +94,11 @@ export function initGlStage(canvas: HTMLCanvasElement): GlStage | null {
   };
 
   const tick = (time: number, deltaMs: number): void => {
-    if (resting) return;
+    if (resting) {
+      // The page may be laid out anew meanwhile (a phone is turned): the canvas is not to stand in its way.
+      dock?.rest();
+      return;
+    }
     const delta = Math.min(deltaMs / 1000, 0.1);
     // Right before drawing: a new size empties the canvas.
     if (stale) resize();
@@ -99,10 +109,12 @@ export function initGlStage(canvas: HTMLCanvasElement): GlStage | null {
       if (drewLastFrame) {
         renderer.clear();
         drewLastFrame = false;
+        dock?.rest();
       }
       return;
     }
 
+    dock?.place(new Set(active.map((layer) => layer.anchor)), height);
     renderer.clear();
     for (const layer of active) {
       layer.update?.(time, delta);

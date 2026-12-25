@@ -142,7 +142,6 @@
   translate: -50% -50%;
   scale: calc(0.8 + var(--near) * 0.2);
   color: var(--text-100);
-  -webkit-tap-highlight-color: transparent;
   transition: filter var(--dur) var(--ease-out);
 }
 
@@ -417,7 +416,6 @@
   padding: 0.4rem 0.5rem 1.1rem;
   color: var(--text-300);
   text-align: center;
-  -webkit-tap-highlight-color: transparent;
   transition: color var(--dur) var(--ease-out);
 }
 

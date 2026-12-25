@@ -336,7 +336,8 @@ export function initClasses(root: HTMLElement, stage: GlStage | null): void {
       tl.fromTo(
         nameSplit.chars,
         { yPercent: 70, opacity: 0, filter: 'blur(6px)' },
-        { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.55, stagger: 0.035, ease: 'power3.out' },
+        // Cleared at the end: with a filter left on each of them, some phones do not paint all the letters.
+        { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.55, stagger: 0.035, ease: 'power3.out', clearProps: 'filter,transform,opacity' },
         0,
       );
     tl.fromTo(

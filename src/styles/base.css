@@ -15,6 +15,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* No blue box of the browser over what is tapped. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -75,6 +77,24 @@ a {
     bottom: auto;
     height: 100lvh;
   }
+}
+
+/* On touch the canvas lies in the page and sticks to the screen inside a box
+   as tall as its scene, so the browser carries both as one (src/gl/dock.ts). */
+.gl-dock {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gl-dock.is-laid {
+  position: absolute;
+}
+
+.gl-dock .gl-stage {
+  position: sticky;
+  top: 0;
 }
 
 /*

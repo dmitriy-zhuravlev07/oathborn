@@ -235,7 +235,7 @@ export function initHouses(root: HTMLElement, stage: GlStage | null): void {
 
   // ── The banners ───────────────────────────────────────────────────────
   let onScreen = false;
-  onScreenChange(hall, (visible) => (onScreen = visible));
+  onScreenChange($('.houses__banners') ?? hall, (visible) => (onScreen = visible), '10% 0px');
   let layer: Banners | null = null;
   prepare(root, async () => {
     const crests = await Promise.all(HOUSES.map((h) => loadCrest(h.crest)));
@@ -247,7 +247,7 @@ export function initHouses(root: HTMLElement, stage: GlStage | null): void {
       cloths[i]?.append(picture);
     }
     if (!stage || reduced) return;
-    const banners = createBanners({ slots: cloths, pictures, isActive: () => onScreen });
+    const banners = createBanners({ slots: cloths, pictures, isActive: () => onScreen, anchor: strip ?? hall });
     await banners.load(stage.renderer);
     layer = banners;
     stage.add(layer);

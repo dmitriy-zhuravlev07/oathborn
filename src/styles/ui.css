@@ -479,7 +479,6 @@ i.sep {
   white-space: nowrap;
   color: var(--text-50);
   transition: color var(--dur-fast) ease;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .btn__label {
@@ -767,7 +766,6 @@ i.sep {
   text-transform: var(--label-case);
   text-decoration: none;
   color: var(--text-strong);
-  -webkit-tap-highlight-color: transparent;
 }
 
 .btn-reveal__gem {
@@ -921,7 +919,6 @@ i.sep {
   height: 3.25rem;
   color: #fff;
   filter: drop-shadow(0 0 10px var(--glow-soft));
-  -webkit-tap-highlight-color: transparent;
 }
 
 .btn-icon__fill {
@@ -1290,7 +1287,6 @@ i.sep {
   width: 2.625rem;
   height: 2.625rem;
   color: var(--lum);
-  -webkit-tap-highlight-color: transparent;
 }
 
 .sound-toggle__fill {

@@ -335,6 +335,7 @@ export function initCrown(root: HTMLElement, stage: GlStage | null): void {
       url: () => pictureUrl(crownArt, width),
       impact: IMPACT,
       isActive: () => onScreen,
+      anchor: root,
       onReady: () => piece.classList.add('is-gl'),
     });
     stage.add(shatter);
@@ -344,7 +345,7 @@ export function initCrown(root: HTMLElement, stage: GlStage | null): void {
 
   let embers: Embers | null = null;
   if (stage && !reduced) {
-    embers = createEmbers({ count: 150, isActive: () => onScreen });
+    embers = createEmbers({ count: 150, isActive: () => onScreen, anchor: root });
     stage.add(embers);
   }
 

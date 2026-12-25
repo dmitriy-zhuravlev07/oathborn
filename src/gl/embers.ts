@@ -16,6 +16,7 @@ import {
   Vector2,
   type WebGLRenderer,
 } from 'three';
+import { screenLead } from './dock.ts';
 import type { GlLayer } from './stage.ts';
 import { warmShaders } from './texture.ts';
 import { getLight } from '../core/light.ts';
@@ -29,6 +30,7 @@ const vertexShader = /* glsl */ `
   uniform float uScale;
   uniform vec2 uMouse;
   uniform float uMouseForce;
+  uniform float uLead;
   varying float vAlpha;
   varying float vHeat;
 
@@ -50,7 +52,7 @@ const vertexShader = /* glsl */ `
     float push = uMouseForce * exp(-dist * dist * 18.0) * 0.16;
     p += normalize(d + 1e-5) * push * vec2(1.0 / uAspect, 1.0);
 
-    gl_Position = vec4(p, 0.0, 1.0);
+    gl_Position = vec4(p.x, p.y + uLead, 0.0, 1.0);
 
     float fadeIn = smoothstep(0.0, 0.12, life);
     float fadeOut = 1.0 - smoothstep(0.55, 1.0, life);
@@ -98,7 +100,7 @@ export interface Embers extends GlLayer {
   warm(renderer: WebGLRenderer): Promise<void>;
 }
 
-export function createEmbers(options: { count?: number; isActive: () => boolean }): Embers {
+export function createEmbers(options: { count?: number; isActive: () => boolean; anchor?: Element }): Embers {
   const count = options.count ?? 260;
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
@@ -115,6 +117,7 @@ export function createEmbers(options: { count?: number; isActive: () => boolean 
     uScale: { value: 1 },
     uMouse: { value: new Vector2(10, 10) },
     uMouseForce: { value: 0 },
+    uLead: { value: 0 },
     uLight: { value: 0 },
     uIntensity: { value: 0 },
     uSunDeep: { value: [1, 0.55, 0.3] },
@@ -147,6 +150,7 @@ export function createEmbers(options: { count?: number; isActive: () => boolean 
   scene.add(points);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
+  let viewHeight = 1;
   const mouseTarget = new Vector2(10, 10);
   let forceTarget = 0;
   const onMove = (event: PointerEvent): void => {
@@ -161,10 +165,12 @@ export function createEmbers(options: { count?: number; isActive: () => boolean 
 
   const layer: Embers = {
     order: 10,
+    anchor: options.anchor,
     intensity: 0,
     warm: (renderer) => warmShaders(renderer, scene, camera),
     isActive: () => layer.intensity > 0.001 && options.isActive(),
     resize(width, height, pixelRatio) {
+      viewHeight = height;
       uniforms.uAspect.value = width / height;
       uniforms.uPixelRatio.value = pixelRatio;
       // Slightly larger embers on big screens.
@@ -174,6 +180,7 @@ export function createEmbers(options: { count?: number; isActive: () => boolean 
       uniforms.uTime.value = time;
       uniforms.uLight.value = getLight();
       uniforms.uIntensity.value = layer.intensity;
+      uniforms.uLead.value = (screenLead() / viewHeight) * 2;
       const k = 1 - Math.exp(-delta * 6);
       uniforms.uMouse.value.lerp(mouseTarget, k);
       uniforms.uMouseForce.value += (forceTarget - uniforms.uMouseForce.value) * k;

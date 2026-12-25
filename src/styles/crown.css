@@ -1,7 +1,7 @@
 /*
  * Chapter I, The Sundered Crown (src/sections/crown.ts).
  *
- * The section is four screens tall; its backdrop and stage are both sticky,
+ * The section is four screens tall (less on phones: --reel, page.css); its backdrop and stage are both sticky,
  * so the scene holds still while the beats play. The backdrop is drawn behind
  * the WebGL stage (--z-art), the stage in front of it. The section itself has
  * no background, transform, opacity or filter (depth model, base.css).
@@ -17,7 +17,7 @@
   --emblem: min(56vh, 42vw);
   --emblem-y: 37%;
   position: relative;
-  height: 400vh;
+  height: calc(100vh + 300vh * var(--reel, 1));
 }
 
 .crown__backdrop,

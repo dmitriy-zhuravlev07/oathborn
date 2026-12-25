@@ -28,6 +28,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { seeded } from '../core/random.ts';
+import { slotBox } from './dock.ts';
 import type { GlLayer } from './stage.ts';
 import { loadTexture, warmShaders } from './texture.ts';
 import { getLight } from '../core/light.ts';
@@ -208,6 +209,8 @@ interface ShatterOptions {
   /** Impact point in picture space (0..1, y down). */
   impact: [number, number];
   isActive: () => boolean;
+  /** See GlLayer.anchor. */
+  anchor?: Element;
   onReady?: () => void;
 }
 
@@ -372,6 +375,7 @@ export function createShatter(options: ShatterOptions): Shatter {
   let ready = false;
   const layer: Shatter = {
     order: 5,
+    anchor: options.anchor,
     crack: 0,
     burst: 0,
     reveal: 0,
@@ -389,8 +393,7 @@ export function createShatter(options: ShatterOptions): Shatter {
       uniforms.uView.value = [width, height];
     },
     update(time) {
-      const r = options.slot.getBoundingClientRect();
-      uniforms.uRect.value = [r.left, r.top, r.width, r.height];
+      uniforms.uRect.value = slotBox(options.slot);
       uniforms.uTime.value = time;
       uniforms.uCrack.value = layer.crack;
       uniforms.uBurst.value = layer.burst;

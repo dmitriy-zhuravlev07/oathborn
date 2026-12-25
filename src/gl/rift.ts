@@ -27,6 +27,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
+import { slotBox } from './dock.ts';
 import type { GlLayer } from './stage.ts';
 import { loadTexture, warmShaders } from './texture.ts';
 
@@ -326,6 +327,8 @@ interface RiftOptions {
   /** Where the cracks start, in CSS px of the backdrop. */
   origin: (width: number, height: number) => [number, number];
   isActive: () => boolean;
+  /** See GlLayer.anchor. */
+  anchor?: Element;
   onReady?: () => void;
 }
 
@@ -383,8 +386,11 @@ export function createRift(options: RiftOptions): Rift {
 
   let ready = false;
   let pixelRatio = 1;
+  // The backdrop fades as the chapter leaves (ground.ts): so does this.
+  const fade = (): number => Number.parseFloat(options.slot.style.opacity || '1');
   const layer: Rift = {
     order: 5,
+    anchor: options.anchor,
     web: 0,
     open: 0,
     near: 0,
@@ -401,21 +407,22 @@ export function createRift(options: RiftOptions): Rift {
       ready = true;
       options.onReady?.();
     },
-    isActive: () => ready && layer.web > 0.001 && options.isActive(),
+    isActive: () => ready && layer.web > 0.001 && fade() > 0 && options.isActive(),
     resize(width, height, ratio) {
       uniforms.uView.value = [width, height];
       pixelRatio = ratio;
     },
     update(time) {
-      const r = options.slot.getBoundingClientRect();
-      const aspect = r.width / r.height;
-      const [ox, oy] = options.origin(r.width, r.height);
+      const rect = slotBox(options.slot);
+      const [, , width, height] = rect;
+      const aspect = width / height;
+      const [ox, oy] = options.origin(width, height);
       const k = layer.shift;
-      uniforms.uRect.value = [r.left, r.top, r.width, r.height];
+      uniforms.uRect.value = rect;
       const stacked = options.stacked();
       // Where the opening ends up, in screen heights from the top left.
       const [toX, toY] = stacked ? [aspect * 0.5, 0.38] : [aspect * 0.7, 0.47];
-      uniforms.uCentre.value = [(ox / r.height) * (1 - k) + toX * k, (oy / r.height) * (1 - k) + toY * k];
+      uniforms.uCentre.value = [(ox / height) * (1 - k) + toX * k, (oy / height) * (1 - k) + toY * k];
       uniforms.uTitanX.value = stacked ? aspect * 0.5 : aspect * 0.69;
       const size = stacked ? Math.min(0.9, aspect * 1.6) : 1.06;
       uniforms.uTitanSize.value = size;
@@ -428,10 +435,9 @@ export function createRift(options: RiftOptions): Rift {
       uniforms.uOut.value = layer.out;
       uniforms.uFlash.value = layer.flash;
       uniforms.uShade.value = stacked ? layer.shade : 0;
-      // The backdrop fades as the chapter leaves (ground.ts): so does this.
-      uniforms.uFade.value = Number.parseFloat(options.slot.style.opacity || '1');
+      uniforms.uFade.value = fade();
       uniforms.uTime.value = time;
-      uniforms.uPixel.value = 1 / (r.height * pixelRatio);
+      uniforms.uPixel.value = 1 / (height * pixelRatio);
     },
     render(target: WebGLRenderer) {
       target.render(scene, camera);

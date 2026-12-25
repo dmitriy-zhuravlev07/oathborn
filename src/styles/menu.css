@@ -16,7 +16,6 @@
   width: 2.875rem;
   height: 2.875rem;
   color: var(--lum);
-  -webkit-tap-highlight-color: transparent;
 }
 
 .menu-toggle__fill {
@@ -160,7 +159,6 @@
   padding-block: clamp(0.3rem, 0.9svh, 0.7rem);
   text-decoration: none;
   color: var(--text-200);
-  -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-fast) ease;
 }
 

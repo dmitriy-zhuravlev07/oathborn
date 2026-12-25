@@ -10,7 +10,7 @@
 
 .world {
   position: relative;
-  height: 720vh;
+  height: calc(100vh + 620vh * var(--reel, 1));
   margin-top: var(--chapter-gap);
 }
 
@@ -266,7 +266,6 @@
   width: 1.75rem;
   height: 1.75rem;
   margin: -0.875rem 0 0 -0.875rem;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .world__mark-dot {
